@@ -2,6 +2,9 @@
 
 Số phiên bản nằm trong `version.js`. Mỗi lần cập nhật: tăng số phiên bản, ghi vào file này, rồi đẩy lên GitHub. Điện thoại sẽ hiện thông báo "Đã có phiên bản mới".
 
+## 2.3.1 (30/11/2026)
+- Mục có thể mở rộng (Vận năm, Chi tiết ngày, Nên làm, Kiêng kỵ, Xem thêm) có mũi tên chỉ xuống, quay lên khi đang mở.
+- Hiệu ứng chuyển động nhẹ khi đổi tab, mở hộp chọn, mở nội dung và lịch tháng hiện ra (tắt khi máy bật chế độ giảm chuyển động).
 ## 2.3.0 (30/11/2026)
 - Giao diện: chọn Tối hoặc Sáng trong tab Hồ sơ, lưu trên máy này.
 - Chấm đánh dấu trong lịch tháng đổi để không nhầm: hoàng đạo là chấm xanh lá đặc, hắc đạo là vòng tròn rỗng xám, mùng 1 và rằm là hình thoi cam, giỗ và sự kiện là ngôi sao xanh. Tốt, bình thường, xấu trong chú thích dùng ô vuông màu.

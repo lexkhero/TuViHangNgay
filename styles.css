@@ -15,11 +15,11 @@
   --bad: #f87171;
   --warn: #fbbf24;
   --radius: 16px;
-  --shadow: 0 1px 0 var(--glass)__X4) inset, 0 8px 24px rgba(0,0,0,.28);
+  --shadow: 0 1px 0 var(--glass) inset, 0 8px 24px rgba(0,0,0,.28);
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --safe-b: env(safe-area-inset-bottom, 0px);
-  --glass: var(--glass)__X4);
-  --glass-hi: var(--glass)__X8);
+  --glass: var(--glass);
+  --glass-hi: var(--glass);
   --tabbar: var(--tabbar);
   --grad: #1a2150;
   --star: #60a5fa;
@@ -100,7 +100,7 @@ details[open] summary { margin-bottom: 8px; }
 .rank .tag { font-size: 13px; padding: 2px 10px; border-radius: 999px; border: 1px solid currentColor; }
 .advice { margin-top: 6px; color: var(--muted); font-size: 14px; }
 .cc { grid-column: 1 / -1; margin: 4px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.cc > div { background: var(--glass)__X4); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+.cc > div { background: var(--glass); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
 .cc dt { font-size: 12px; color: var(--muted); }
 .cc dd { margin: 0; font-weight: 700; }
 .t-great { color: var(--good); } .t-good { color: var(--good); } .t-mid { color: var(--warn); } .t-care { color: #fb923c; } .t-bad { color: var(--bad); }
@@ -108,14 +108,14 @@ details[open] summary { margin-bottom: 8px; }
 /* Nên / tránh */
 .grid2 { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 0; }
 .tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.tags li { padding: 6px 12px; border-radius: 999px; font-size: 14px; border: 1px solid var(--line); background: var(--glass)__X4); }
+.tags li { padding: 6px 12px; border-radius: 999px; font-size: 14px; border: 1px solid var(--line); background: var(--glass); }
 .good h3 .ico { color: var(--good); } .bad h3 .ico { color: var(--bad); }
 .good .tags li { border-color: rgba(52,211,153,.5); }
 .bad .tags li { border-color: rgba(248,113,113,.5); }
 
 /* Giờ */
 .gio { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.gio li { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; min-height: 44px; background: var(--glass)__X3); }
+.gio li { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; min-height: 44px; background: var(--glass); }
 .gio .nm { font-weight: 700; }
 .gio .rg { color: var(--muted); font-size: 12px; grid-column: 2; }
 .gio .st { grid-column: 1; grid-row: 1 / span 2; }
@@ -135,13 +135,13 @@ details[open] summary { margin-bottom: 8px; }
 .rel-row span:first-child { color: var(--muted); }
 .note { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(167,139,250,.12); border: 1px solid rgba(167,139,250,.4); }
 .pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 13px; border: 1px solid currentColor; }
-.van-item { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); margin-top: 8px; background: var(--glass)__X3); }
+.van-item { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); margin-top: 8px; background: var(--glass); }
 .van-item b { display: flex; align-items: center; gap: 6px; }
 .van-item.warn b { color: var(--warn); } .van-item.ok b { color: var(--good); }
 
 /* Tuần */
 .week { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.week button { width: 100%; min-height: 56px; display: grid; grid-template-columns: 74px 1fr 42px; gap: 10px; align-items: center; text-align: left; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass)__X3); color: var(--text); font: inherit; cursor: pointer; transition: background-color .2s ease, border-color .2s ease; }
+.week button { width: 100%; min-height: 56px; display: grid; grid-template-columns: 74px 1fr 42px; gap: 10px; align-items: center; text-align: left; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass); color: var(--text); font: inherit; cursor: pointer; transition: background-color .2s ease, border-color .2s ease; }
 .week button:hover { background: var(--card-hi); border-color: var(--primary); }
 .week .d1 { font-weight: 700; }
 .week .d2 { font-size: 12px; color: var(--muted); }
@@ -249,7 +249,7 @@ input[type="text"]:hover { border-color: var(--primary); }
 
 /* Lá số */
 .laso { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(124px, auto); gap: 4px; }
-.cung { border: 1px solid var(--line); border-radius: 10px; padding: 5px; background: var(--glass)__X3); font-size: 12px; line-height: 1.3; display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.cung { border: 1px solid var(--line); border-radius: 10px; padding: 5px; background: var(--glass); font-size: 12px; line-height: 1.3; display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
 .cung.menh { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 .cung.th { background: rgba(167,139,250,.10); }
 .c-hd { display: flex; flex-direction: column; margin-bottom: 4px; }
@@ -315,7 +315,7 @@ input[type="text"]:hover { border-color: var(--primary); }
 .mcell.today { box-shadow: 0 0 0 2px var(--accent) inset; }
 .mcell.sel { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary) inset; }
 .legend .mk { font-size: 12px; }
-@supports not (background: color-mix(in srgb, red 10%, transparent)) { .mcell { background: var(--glass)__X4); border-bottom: 3px solid var(--tc); } }
+@supports not (background: color-mix(in srgb, red 10%, transparent)) { .mcell { background: var(--glass); border-bottom: 3px solid var(--tc); } }
 
 /* Lá số: ô bấm được */
 .cung.tap { cursor: pointer; transition: border-color .2s ease, background-color .2s ease; }
@@ -385,3 +385,21 @@ input[type="text"]:hover { border-color: var(--primary); }
 .chip-btn { display: inline-flex; align-items: center; gap: 6px; }
 .chip-btn .ico { display: none; width: 18px; height: 18px; }
 @media (max-width: 389px) { .chip-btn { width: 44px; padding: 0; justify-content: center; } .chip-btn span { display: none; } .chip-btn .ico { display: block; } }
+
+/* ===== v2.3: chỉ dấu mở rộng và hiệu ứng chuyển động ===== */
+summary::after { content: ''; flex: 0 0 auto; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); transition: transform .25s ease; opacity: .85; }
+details[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+.more-btn::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .25s ease; vertical-align: middle; }
+.more-btn[aria-expanded="true"]::after { transform: rotate(-135deg); margin-bottom: -3px; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+.view:not([hidden]) { animation: fadeUp .28s ease-out; }
+details[open] > :not(summary) { animation: fadeUp .25s ease-out; }
+.van-item, .stars li, #listNen li, #listKy li, .cung { animation: fadeUp .25s ease-out both; }
+dialog[open] { animation: pop .22s ease-out; }
+dialog::backdrop { animation: fadeIn .2s ease-out; }
+.mcell { transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease; }
+#monthGrid .mrow { animation: fadeUp .3s ease-out both; }
+#monthGrid .mrow:nth-child(2) { animation-delay: .04s; } #monthGrid .mrow:nth-child(3) { animation-delay: .08s; }
+#monthGrid .mrow:nth-child(4) { animation-delay: .12s; } #monthGrid .mrow:nth-child(5) { animation-delay: .16s; } #monthGrid .mrow:nth-child(6) { animation-delay: .2s; }
