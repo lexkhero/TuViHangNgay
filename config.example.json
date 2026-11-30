@@ -1,0 +1,10 @@
+{
+  "botToken": "DAN_TOKEN_BOT_VAO_DAY",
+  "chatId": "DAN_CHAT_ID_VAO_DAY",
+  "profile": { "ten": "Lê", "gioiTinh": "nam", "ngaySinh": "1990-05-05", "gio": 2 },
+  "suKien": [
+    { "ten": "Giỗ ông nội", "loai": "am", "ngay": "30/10", "nhacTruoc": 3 },
+    { "ten": "Kỷ niệm ngày cưới", "loai": "duong", "ngay": "20/12", "nhacTruoc": 7 }
+  ],
+  "pageUrl": "https://lexkhero.github.io/TuViHangNgay/"
+}

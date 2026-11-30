@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="color-scheme" content="dark">
+<title>Tử vi hằng ngày</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tử vi">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Bỏ qua đến nội dung</a>
+
+<header class="top">
+  <h1 class="brand">
+    <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <span id="pageTitle">Tử vi hằng ngày</span>
+  </h1>
+  <button id="btnWho" class="who-btn" type="button" aria-label="Đổi người đang xem"></button>
+</header>
+
+<main id="main" tabindex="-1">
+  <!-- ============ HÔM NAY ============ -->
+  <section id="v-ngay" class="view" aria-label="Xem ngày">
+    <nav class="datebar" aria-label="Chọn ngày">
+      <button id="btnPrev" class="icon-btn" type="button" aria-label="Ngày trước"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <div class="datebar-mid">
+        <label for="datePick" class="vh">Chọn ngày dương lịch</label>
+        <input id="datePick" type="date" min="1900-01-01" max="2100-12-31">
+        <button id="btnToday" class="chip-btn" type="button">Hôm nay</button>
+      </div>
+      <button id="btnNext" class="icon-btn" type="button" aria-label="Ngày sau"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </nav>
+    <div id="banner" class="banner-wrap" aria-live="polite"></div>
+
+    <section class="card hero" aria-labelledby="heroTitle">
+      <svg id="ring" class="ring" viewBox="0 0 120 120" role="img" aria-label="Điểm ngày">
+        <circle class="ring-bg" cx="60" cy="60" r="52"/>
+        <circle id="ringFg" class="ring-fg" cx="60" cy="60" r="52" transform="rotate(-90 60 60)"/>
+        <text id="ringNum" x="60" y="66" text-anchor="middle" class="ring-num">0</text>
+      </svg>
+      <div class="hero-text">
+        <p id="heroSolar" class="muted"></p>
+        <h2 id="heroTitle" class="lunar"></h2>
+        <p id="heroRank" class="rank"></p>
+        <p id="heroAdvice" class="advice"></p>
+      </div>
+      <dl class="cc" id="canchi"></dl>
+    </section>
+
+    <section class="grid2" aria-label="Nên và không nên">
+      <article class="card good"><h3><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Nên làm</h3><ul id="listNen" class="tags"></ul></article>
+      <article class="card bad"><h3><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg> Nên tránh</h3><ul id="listKy" class="tags"></ul></article>
+    </section>
+
+    <section id="cardTuoi" class="card" aria-labelledby="tTuoi" hidden>
+      <h3 id="tTuoi"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg> <span id="tTuoiText">Dành cho tuổi của bạn</span></h3>
+      <div id="tuoiBody"></div>
+    </section>
+    <section id="cardSetup" class="card setup" hidden>
+      <h3>Thêm ngày giờ sinh để xem theo tuổi</h3>
+      <p class="muted">Xem ngày xung/hợp tuổi, sao chiếu mệnh, vận năm, lá số. Dữ liệu chỉ lưu trên máy này.</p>
+      <button type="button" class="btn primary" data-go="hoso">Thêm người</button>
+    </section>
+
+    <section class="card" aria-labelledby="tGio">
+      <h3 id="tGio"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Giờ hoàng đạo</h3>
+      <ul id="gioGrid" class="gio"></ul>
+      <p class="legend muted"><span class="dot dot-good"></span> Hoàng đạo <span class="dot dot-bad"></span> Hắc đạo</p>
+    </section>
+
+    <section class="card" aria-labelledby="tSao">
+      <h3 id="tSao"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg> Sao và ngày kỵ</h3>
+      <div id="saoBody"></div>
+    </section>
+
+    <section class="card" aria-labelledby="t7">
+      <h3 id="t7"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> 7 ngày tới</h3>
+      <ul id="week" class="week"></ul>
+    </section>
+
+    <details class="card" id="detNam"><summary>Vận năm và tháng</summary><div id="vanBody"></div></details>
+    <details class="card"><summary>Chi tiết ngày và cách tính điểm</summary><dl id="detail" class="kv"></dl></details>
+  </section>
+
+  <!-- ============ CHỌN NGÀY ============ -->
+  <section id="v-chon" class="view" aria-label="Chọn ngày tốt" hidden>
+    <form id="frmChon" class="card" novalidate>
+      <h3>Tìm ngày tốt cho việc</h3>
+      <div class="field"><label for="cViec">Việc cần làm</label><select id="cViec" required aria-describedby="eViec"></select><p id="eViec" class="err" role="alert"></p></div>
+      <div class="row2">
+        <div class="field"><label for="cTu">Từ ngày</label><input id="cTu" type="date" min="1900-01-01" max="2100-12-31" required aria-describedby="eTu"><p id="eTu" class="err" role="alert"></p></div>
+        <div class="field"><label for="cSo">Trong vòng</label><select id="cSo"><option value="30">30 ngày</option><option value="60" selected>60 ngày</option><option value="90">90 ngày</option><option value="180">180 ngày</option><option value="365">1 năm</option></select></div>
+      </div>
+      <p class="muted small" id="chonWho"></p>
+      <button class="btn primary full" type="submit">Tìm ngày</button>
+    </form>
+    <div id="chonWarn" aria-live="polite"></div>
+    <ul id="chonKq" class="week"></ul>
+  </section>
+
+  <!-- ============ LÁ SỐ ============ -->
+  <section id="v-laso" class="view" aria-label="Lá số tử vi" hidden>
+    <div id="lasoBody"></div>
+  </section>
+
+  <!-- ============ SỰ KIỆN ============ -->
+  <section id="v-sukien" class="view" aria-label="Sự kiện riêng" hidden>
+    <section class="card">
+      <h3>Sắp tới (60 ngày)</h3>
+      <ul id="skSapToi" class="list"></ul>
+    </section>
+    <section class="card">
+      <div class="row-between"><h3>Ngày giỗ, kỷ niệm</h3><button class="btn primary sm" type="button" id="btnAddEv">Thêm</button></div>
+      <ul id="skAll" class="list"></ul>
+      <p class="muted small">Ngày giỗ thường tính theo âm lịch. Nếu tháng âm chỉ có 29 ngày, giỗ ngày 30 sẽ nhắc vào ngày 29.</p>
+    </section>
+  </section>
+
+  <!-- ============ HỒ SƠ ============ -->
+  <section id="v-hoso" class="view" aria-label="Hồ sơ" hidden>
+    <section class="card">
+      <div class="row-between"><h3>Người trong gia đình</h3><button class="btn primary sm" type="button" id="btnAddP">Thêm</button></div>
+      <ul id="pList" class="list"></ul>
+      <p class="muted small">Chọn một người để xem ngày, lá số, chọn ngày theo tuổi người đó. Dữ liệu chỉ lưu trên máy này.</p>
+    </section>
+    <section class="card" id="cungCard" hidden><h3>Phong thủy bản mệnh</h3><div id="cungBody"></div></section>
+    <section class="card">
+      <h3>Sao lưu dữ liệu</h3>
+      <p class="muted small">Xuất ra file để chuyển sang máy khác hoặc phòng khi xóa dữ liệu trình duyệt.</p>
+      <div class="row-end left">
+        <button class="btn" type="button" id="btnExport">Xuất file</button>
+        <label class="btn" for="fileImport">Nhập file</label>
+        <input id="fileImport" type="file" accept="application/json,.json" class="vh">
+      </div>
+      <p id="ioMsg" class="small" role="status"></p>
+    </section>
+    <p class="foot muted">Nội dung dựa trên lịch âm, can chi, trực, nhị thập bát tú, Ngọc Hạp Chính Tông và quan niệm dân gian, chỉ để tham khảo. Các trường phái có thể khác nhau.</p>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="Chức năng">
+  <a href="#/ngay" data-tab="ngay"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Ngày</span></a>
+  <a href="#/chon" data-tab="chon"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Chọn ngày</span></a>
+  <a href="#/laso" data-tab="laso"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span>Lá số</span></a>
+  <a href="#/sukien" data-tab="sukien"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 0 0 4 0"/></svg><span>Sự kiện</span></a>
+  <a href="#/hoso" data-tab="hoso"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5M16 4.5a3.5 3.5 0 0 1 0 7M18 13.7c2 .8 3.5 2.9 3.5 6.3"/></svg><span>Hồ sơ</span></a>
+</nav>
+
+<!-- Hộp thoại người -->
+<dialog id="dlgP" aria-labelledby="dlgPTitle">
+  <form id="frmP" novalidate>
+    <h2 id="dlgPTitle">Thông tin người</h2>
+    <div class="field"><label for="pTen">Tên gọi</label><input id="pTen" type="text" maxlength="40" autocomplete="off" required aria-describedby="ePTen" placeholder="Ví dụ: Lê, Vợ, Jun"><p id="ePTen" class="err" role="alert"></p></div>
+    <fieldset class="field"><legend>Giới tính</legend>
+      <div class="seg"><label><input type="radio" name="pGt" value="nam"> Nam</label><label><input type="radio" name="pGt" value="nu"> Nữ</label></div>
+      <p id="ePGt" class="err" role="alert"></p>
+    </fieldset>
+    <div class="field"><label for="pBirth">Ngày sinh (dương lịch)</label><input id="pBirth" type="date" min="1900-01-01" required aria-describedby="ePBirth"><p id="ePBirth" class="err" role="alert"></p><p id="pBirthAm" class="muted small"></p></div>
+    <div class="field"><label for="pGio">Giờ sinh</label><select id="pGio" aria-describedby="ePGio"></select><p id="ePGio" class="err" role="alert"></p><p class="muted small">Cần giờ sinh để lập lá số tử vi.</p></div>
+    <div class="row-end">
+      <button type="button" class="btn ghost danger" id="btnDelP">Xóa</button>
+      <button type="button" class="btn ghost" data-close>Hủy</button>
+      <button type="submit" class="btn primary">Lưu</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Hộp thoại sự kiện -->
+<dialog id="dlgE" aria-labelledby="dlgETitle">
+  <form id="frmE" novalidate>
+    <h2 id="dlgETitle">Ngày giỗ, kỷ niệm</h2>
+    <div class="field"><label for="eTen">Tên sự kiện</label><input id="eTen" type="text" maxlength="60" autocomplete="off" required aria-describedby="eETen" placeholder="Ví dụ: Giỗ ông nội"><p id="eETen" class="err" role="alert"></p></div>
+    <fieldset class="field"><legend>Loại ngày</legend>
+      <div class="seg"><label><input type="radio" name="eLoai" value="am" checked> Âm lịch</label><label><input type="radio" name="eLoai" value="duong"> Dương lịch</label></div>
+    </fieldset>
+    <div class="row2">
+      <div class="field"><label for="eNgay">Ngày</label><input id="eNgay" type="text" inputmode="numeric" maxlength="2" required aria-describedby="eENgay"><p id="eENgay" class="err" role="alert"></p></div>
+      <div class="field"><label for="eThang">Tháng</label><input id="eThang" type="text" inputmode="numeric" maxlength="2" required aria-describedby="eEThang"><p id="eEThang" class="err" role="alert"></p></div>
+    </div>
+    <div class="field"><label for="eNhac">Nhắc trước (ngày)</label><input id="eNhac" type="text" inputmode="numeric" maxlength="2" value="3" aria-describedby="eENhac"><p id="eENhac" class="err" role="alert"></p><p class="muted small">Từ 0 đến 30. Dùng cho thông báo Telegram và danh sách sắp tới.</p></div>
+    <div class="row-end">
+      <button type="button" class="btn ghost danger" id="btnDelE">Xóa</button>
+      <button type="button" class="btn ghost" data-close>Hủy</button>
+      <button type="submit" class="btn primary">Lưu</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="lich-core.js"></script>
+<script src="laso.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

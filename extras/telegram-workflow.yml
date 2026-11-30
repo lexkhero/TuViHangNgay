@@ -1,0 +1,22 @@
+# TÙY CHỌN: gửi Telegram từ GitHub Actions để không phụ thuộc máy tính bật hay tắt.
+# Dùng: chuyển file này thành .github/workflows/telegram.yml, rồi thêm 3 Secrets trong
+# Settings > Secrets and variables > Actions: TELEGRAM_TOKEN, TELEGRAM_CHAT_ID, BIRTH (ví dụ: 1990-05-05,2,nam)
+# Lưu ý: đẩy file workflow lên cần quyền "workflow" của token GitHub.
+name: Tu vi hang ngay
+on:
+  schedule:
+    - cron: '30 23 * * *'   # 06:30 giờ Việt Nam (UTC+7)
+  workflow_dispatch: {}
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node guiTelegram.js
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BIRTH: ${{ secrets.BIRTH }}
+          PAGE_URL: https://lexkhero.github.io/TuViHangNgay/

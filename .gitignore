@@ -1,0 +1,4 @@
+config.local.json
+.tele-state.json
+telegram.log
+*.bak
