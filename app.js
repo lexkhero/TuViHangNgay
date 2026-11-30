@@ -273,7 +273,7 @@
       b.style.setProperty('--tc', tierColor(x.diem));
       b.appendChild(el('span', 'sd', String(d.d)));
       b.appendChild(el('span', 'ld' + (x.am.d === 1 ? ' l1' : ''), x.am.d === 1 ? x.am.d + '/' + x.am.m : String(x.am.d)));
-      var mk = el('span', 'mks'); if (special) mk.appendChild(el('i', 'mk', '●')); if (ev.length) mk.appendChild(el('i', 'mk ev', '★')); b.appendChild(mk);
+      var mk = el('span', 'mks'); if (special) mk.appendChild(el('i', 'mk sp')); if (ev.length) mk.appendChild(el('i', 'mk ev', '★')); b.appendChild(mk);
       b.appendChild(el('i', 'hdot ' + (x.hoangDao ? 'hd' : 'hac')));
       b.setAttribute('aria-label', THU_NGAN[x.thuIdx] + ' ' + vnDate(d) + ', âm ' + x.am.d + '/' + x.am.m + ', ' + x.xepLoai + ' ' + x.diem + ' điểm' + (ev.length ? ', ' + ev.map(function (e) { return e.ten; }).join(', ') : ''));
       (function (d) { b.addEventListener('click', function () { sel = d; go('ngay', d, 'day'); }); })(d);
@@ -545,8 +545,24 @@
   }
 
   // ================= khởi tạo =================
+  // ================= GIAO DIỆN SÁNG / TỐI =================
+  var THEME_KEY = 'tuvi.theme';
+  function applyTheme(t) {
+    t = t === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', t === 'light' ? '#f4f6fb' : '#0b1020');
+    document.querySelectorAll('#themeSeg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-th') === t)); });
+  }
+  function initTheme() {
+    var saved = null; try { saved = localStorage.getItem(THEME_KEY); } catch (e) { }
+    applyTheme(saved);
+    document.querySelectorAll('#themeSeg button').forEach(function (b) {
+      b.addEventListener('click', function () { var t = b.getAttribute('data-th'); applyTheme(t); try { localStorage.setItem(THEME_KEY, t); } catch (e) { } });
+    });
+  }
+
   function init() {
-    load(); ensureDefaults(); buildGio();
+    initTheme(); load(); ensureDefaults(); buildGio();
     $('btnPrev').addEventListener('click', function () { step(-1); });
     $('btnNext').addEventListener('click', function () { step(1); });
     $('btnToday').addEventListener('click', function () { sel = today(); renderNgay(); });

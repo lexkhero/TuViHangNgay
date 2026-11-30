@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1020">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <title>Tử vi hằng ngày</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -47,7 +47,7 @@
         <div class="month-head"><h3 id="monthTitle"></h3><span id="monthLunar" class="muted small"></span></div>
         <div class="wd" aria-hidden="true"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
         <div id="monthGrid" class="mgrid" role="grid" aria-labelledby="monthTitle"></div>
-        <p class="legend muted"><span class="dot" style="background:#34d399"></span> Tốt <span class="dot" style="background:#fbbf24"></span> Bình thường <span class="dot" style="background:#f87171"></span> Xấu <span class="mk">●</span> Mùng 1/Rằm <span class="mk ev">★</span> Giỗ, sự kiện <span class="dot" style="background:#facc15"></span> Hoàng đạo <span class="dot" style="background:#94a3b8"></span> Hắc đạo</p>
+        <p class="legend muted"><span class="sq" style="background:#34d399"></span> Tốt <span class="sq" style="background:#fbbf24"></span> Bình thường <span class="sq" style="background:#f87171"></span> Xấu <span class="mk sp"></span> Mùng 1/Rằm <span class="mk ev">★</span> Giỗ, sự kiện <span class="hdot hd"></span> Hoàng đạo <span class="hdot hac"></span> Hắc đạo</p>
       </div>
       <div class="card" id="monthSum"></div>
     </section>
@@ -92,7 +92,7 @@
     <section class="card" aria-labelledby="tGio">
       <h3 id="tGio"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Giờ hoàng đạo</h3>
       <ul id="gioGrid" class="gio"></ul>
-      <p class="legend muted"><span class="dot dot-good"></span> Hoàng đạo <span class="dot dot-bad"></span> Hắc đạo</p>
+      <p class="legend muted"><span class="hdot hd"></span> Hoàng đạo <span class="hdot hac"></span> Hắc đạo</p>
     </section>
 
     <section class="card" aria-labelledby="tSao">
@@ -145,6 +145,13 @@
 
   <!-- ============ HỒ SƠ ============ -->
   <section id="v-hoso" class="view" aria-label="Hồ sơ" hidden>
+    <section class="card">
+      <div class="row-between"><h3>Giao diện</h3></div>
+      <div class="mode-seg" id="themeSeg" role="group" aria-label="Chọn giao diện">
+        <button type="button" data-th="dark" aria-pressed="true">Tối</button>
+        <button type="button" data-th="light" aria-pressed="false">Sáng</button>
+      </div>
+    </section>
     <section class="card">
       <div class="row-between"><h3>Người trong gia đình</h3><button class="btn primary sm" type="button" id="btnAddP">Thêm</button></div>
       <ul id="pList" class="list"></ul>
