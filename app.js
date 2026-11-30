@@ -211,13 +211,9 @@
     for (var i = 1; i <= 7; i++) wk.appendChild(dayRow(LC.addDays(sel.y, sel.m, sel.d, i), prof));
 
     // vận năm / tháng
-    var vb = $('vanBody'); clear(vb);
-    if (info.vanNam) {
-      vb.appendChild(el('p', 'muted', 'Năm ' + info.vanNam.nam + ' · ' + info.hoSo.ten + ' tuổi mụ ' + info.vanNam.tuoiMu));
-      info.vanNam.muc.forEach(function (m) { var it = el('div', 'van-item ' + (m.xau ? 'warn' : 'ok')); var h = el('b'); h.appendChild(icon(m.xau ? 'alert' : 'check')); h.appendChild(document.createTextNode(m.ten)); it.appendChild(h); it.appendChild(el('p', 'muted', m.ct)); vb.appendChild(it); });
-      var it2 = el('div', 'van-item'); it2.appendChild(el('b', null, 'Tháng ' + info.canChi.thang + ' (theo tiết khí)')); it2.appendChild(el('p', 'muted', info.thangVoiTuoi + ' với tuổi ' + info.hoSo.tuoi + '.')); vb.appendChild(it2);
-    } else vb.appendChild(el('p', 'muted', 'Thêm người ở tab Hồ sơ để xem vận năm (sao chiếu mệnh, Kim Lâu, Hoang ốc, Tam Tai, Thái Tuế).'));
-    $('detNam').open = !!(info.laDauNam || info.am.d === 1);
+    renderVanThang(info, prof); renderVanNam(info, prof); renderMat(prof);
+    // Mùng 1 mở sẵn vận tháng, mùng 1 Tết mở sẵn vận năm
+    if (info.laDauNam) $('detNam').open = true; else if (info.am.d === 1) $('detThang').open = true;
 
     var dl = $('detail'); clear(dl);
     function kd(k, v) { var d = el('div'); d.appendChild(el('dt', null, k)); d.appendChild(el('dd', null, v)); dl.appendChild(d); }
@@ -228,6 +224,94 @@
     kd('Điểm chung', String(info.diemChung) + ' = 50 ' + info.chiTietDiem.map(function (x) { return (x.diem >= 0 ? '+ ' : '− ') + Math.abs(x.diem) + ' ' + x.ten; }).join(' '));
     if (info.chiTietTuoi) kd('Điểm theo tuổi', String(info.diem) + ' = ' + info.diemChung + ' ' + info.chiTietTuoi.map(function (x) { return (x.diem >= 0 ? '+ ' : '− ') + Math.abs(x.diem) + ' ' + x.ten; }).join(' '));
   }
+
+  // ================= VẬN THÁNG / VẬN NĂM / 6 MẶT (tab Ngày) =================
+  var matCap = 'ngay', vtCache = {};
+  function ddmm(o) { return pad(o.d) + '/' + pad(o.m); }
+  function badge(muc, txt) { return el('span', 'badge m' + muc, txt || LS.MUC_TEN[muc]); }
+  function kvRow(dl, k, v) { var d = el('div'); d.appendChild(el('dt', null, k)); d.appendChild(el('dd', null, v)); dl.appendChild(d); }
+  function bullets(parent, title, arr, cls) {
+    if (!arr || !arr.length) return;
+    parent.appendChild(el('p', 'sub-h ' + (cls || ''), title));
+    var ul = el('ul', 'bl'); arr.forEach(function (t) { ul.appendChild(el('li', null, t)); }); parent.appendChild(ul);
+  }
+  function renderVanThang(info, prof) {
+    var key = (prof ? prof.id : '-') + '|' + info.am.y + '|' + info.am.m + '|' + info.am.leap + '|' + data.events.length;
+    var vt = vtCache[key] || (vtCache[key] = LS.vanThang(prof, sel.y, sel.m, sel.d, data.events));
+    var sm = $('sumThang'); clear(sm);
+    sm.appendChild(el('span', null, 'Vận tháng ' + vt.thangAm + (vt.leap ? ' nhuận' : '') + ' âm (' + vt.canChi + ')'));
+    if (vt.nguyetHan) sm.appendChild(badge(vt.nguyetHan.dg.muc));
+    var b = $('thangBody'); clear(b);
+    b.appendChild(el('p', 'muted', 'Từ ' + ddmm(vt.tu) + ' đến ' + ddmm(vt.den) + '/' + vt.den.y + ' · ' + vt.ngay.length + ' ngày · ' + vt.soTot + ' ngày tốt, ' + vt.soXau + ' ngày xấu' + (prof ? ' với ' + prof.ten : '')));
+    bullets(b, 'Nhận định', vt.loi);
+    if (vt.nguyetHan) {
+      var nh = vt.nguyetHan, box = el('div', 'van-item');
+      var hb = el('b'); hb.appendChild(document.createTextNode('Trọng tâm tháng: ' + nh.y + ' (cung ' + nh.cung.ten + ') ')); hb.appendChild(badge(nh.dg.muc)); box.appendChild(hb);
+      if (nh.dg.tot.length) box.appendChild(el('p', 'small good-t', 'Sao tốt: ' + nh.dg.tot.join('; ')));
+      if (nh.dg.xau.length) box.appendChild(el('p', 'small bad-t', 'Sao xấu: ' + nh.dg.xau.join('; ')));
+      b.appendChild(box);
+    }
+    var dl = el('dl', 'kv');
+    kvRow(dl, 'Ngày tốt nhất', vt.top.map(function (o) { return ddmm(o.d) + ' (' + o.am + ' âm, ' + o.x.diem + 'đ)'; }).join(', ') || '-');
+    kvRow(dl, 'Ngày xung tuổi', vt.xung.map(function (o) { return ddmm(o.d); }).join(', ') || 'Không có');
+    kvRow(dl, 'Ngày đặc biệt', vt.dacBiet.map(function (o) { return ddmm(o.d) + ' ' + o.ten; }).join('; ') || '-');
+    b.appendChild(dl);
+  }
+  function renderVanNam(info, prof) {
+    var sm = $('sumNam'), b = $('vanBody'); clear(sm); clear(b);
+    var hs = info.hoSo;
+    sm.appendChild(el('span', null, 'Vận năm ' + info.am.namCanChi + (hs && info.vanNam ? ' (' + info.vanNam.tuoiMu + ' tuổi)' : '')));
+    if (!info.vanNam) { b.appendChild(el('p', 'muted', 'Thêm người ở tab Hồ sơ để xem vận năm.')); return; }
+    var vy = null; try { if (prof.gio >= 0 && prof.gioiTinh) vy = LS.vanTheoNam(prof, info.am.y); } catch (e) { vy = null; }
+    if (vy) {
+      sm.appendChild(badge(vy.tieuHan.dg.muc));
+      var box = el('div', 'van-item'), hb = el('b');
+      hb.appendChild(document.createTextNode('Trọng tâm năm: ' + vy.tieuHan.y + ' (cung ' + vy.tieuHan.cung.ten + ') ')); hb.appendChild(badge(vy.tieuHan.dg.muc)); box.appendChild(hb);
+      box.appendChild(el('p', null, cap1(vy.tieuHan.dg.loi) + '.'));
+      if (vy.tieuHan.dg.tot.length) box.appendChild(el('p', 'small good-t', 'Sao tốt: ' + vy.tieuHan.dg.tot.join('; ')));
+      if (vy.tieuHan.dg.xau.length) box.appendChild(el('p', 'small bad-t', 'Sao xấu: ' + vy.tieuHan.dg.xau.join('; ')));
+      b.appendChild(box);
+      if (vy.daiVan) {
+        var dv = el('div', 'van-item'), db = el('b');
+        db.appendChild(document.createTextNode('Giai đoạn ' + vy.daiVan.tu + '–' + vy.daiVan.den + ' tuổi: ' + vy.daiVan.y + ' ')); db.appendChild(badge(vy.daiVan.dg.muc)); dv.appendChild(db);
+        dv.appendChild(el('p', 'muted', 'Đại vận 10 năm ở cung ' + vy.daiVan.cung.ten + ': ' + vy.daiVan.dg.loi + '.')); b.appendChild(dv);
+      }
+      bullets(b, 'Sao của năm (tứ hóa)', vy.luuHoa.filter(function (h) { return h.cung; }).map(function (h) { return h.hoa + ' (' + h.sao + ') vào chuyện ' + h.y; }));
+      bullets(b, 'Nên', vy.nen.map(cap1), 'good-t'); bullets(b, 'Nên tránh', vy.tranh.map(cap1), 'bad-t');
+    }
+    b.appendChild(el('p', 'sub-h', 'Vận hạn theo tuổi'));
+    info.vanNam.muc.forEach(function (m) { var it = el('div', 'van-item ' + (m.xau ? 'warn' : 'ok')); var h = el('b'); h.appendChild(icon(m.xau ? 'alert' : 'check')); h.appendChild(document.createTextNode(m.ten)); it.appendChild(h); it.appendChild(el('p', 'muted', m.ct)); b.appendChild(it); });
+    if (!vy) b.appendChild(el('p', 'muted small', 'Bổ sung giờ sinh và giới tính để xem trọng tâm năm theo lá số.'));
+  }
+  function cap1(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; }
+  var MAT_ICON = { congviec: 'M4 8h16v11H4zM9 8V5h6v3', taichinh: 'M12 3v18M16 7H10a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H8', giadinh: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
+    suckhoe: 'M3 12h4l2-5 4 10 2-5h6', nhacua: 'M3 11l9-7 9 7v9H3zM9 20v-6h6v6', dilai: 'M12 21s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12zM12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4' };
+  function svgIco(d) { var ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg'); sv.setAttribute('class', 'ico'); sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('aria-hidden', 'true'); var pa = document.createElementNS(ns, 'path'); pa.setAttribute('d', d); sv.appendChild(pa); return sv; }
+  function renderMat(prof) {
+    document.querySelectorAll('#matSeg button').forEach(function (bt) { bt.setAttribute('aria-pressed', String(bt.getAttribute('data-cap') === matCap)); });
+    var al = LC.solarToLunar(sel.d, sel.m, sel.y), sub = $('matSub'), body = $('matBody'); clear(body);
+    sub.textContent = (matCap === 'ngay' ? 'Ngày ' + vnDate(sel) : matCap === 'thang' ? 'Tháng ' + al.m + (al.leap ? ' nhuận' : '') + ' âm lịch' : 'Năm ' + al.y + ' âm lịch')
+      + (prof ? ' · ' + prof.ten : '') + '. Chạm từng mục để xem lý do.';
+    var list = LS.cacMat(prof, sel.y, sel.m, sel.d, matCap);
+    list.forEach(function (x) {
+      var dt = el('details', 'mat acc-mat'), su = el('summary'), ic = el('span', 'mat-ic'); ic.appendChild(svgIco(MAT_ICON[x.k])); su.appendChild(ic);
+      var tx = el('span', 'mat-tx'); tx.appendChild(el('b', null, x.ten)); tx.appendChild(el('span', 'muted small', cap1(x.loi))); su.appendChild(tx);
+      su.appendChild(badge(x.muc)); dt.appendChild(su);
+      var bd = el('div', 'mat-bd');
+      if (x.trongTam) bd.appendChild(el('p', 'note', 'Đây là chuyện trọng tâm của ' + (matCap === 'ngay' ? 'hôm nay' : matCap === 'thang' ? 'tháng này' : 'năm nay') + '.'));
+      bullets(bd, 'Nên', x.nen.map(cap1), 'good-t'); bullets(bd, 'Nên tránh', x.tranh.map(cap1), 'bad-t');
+      bullets(bd, 'Vì sao', x.lyDo.length ? x.lyDo : ['Không có yếu tố nổi bật, giữ nhịp bình thường.']);
+      if (!x.coLaSo) bd.appendChild(el('p', 'muted small', 'Chỉ tính theo ngày giờ. Bổ sung giờ sinh và giới tính để tính thêm theo lá số.'));
+      dt.appendChild(bd); body.appendChild(dt);
+    });
+  }
+  // Mở mục này thì đóng mục khác cùng nhóm, để màn hình nhỏ không bị dài
+  document.addEventListener('toggle', function (e) {
+    var t = e.target; if (!t.open || !t.classList) return;
+    var grp = t.classList.contains('acc') ? '.acc' : t.classList.contains('acc-mat') ? '.acc-mat' : t.classList.contains('acc-ls') ? '.acc-ls' : null; if (!grp) return;
+    document.querySelectorAll('details' + grp + '[open]').forEach(function (d) { if (d !== t) d.open = false; });
+  }, true);
+
   function dayRow(nd, prof, extra) {
     var x = LC.dayInfo(nd.y, nd.m, nd.d, prof), sc = extra ? extra.diemViec : x.diem;
     var li = el('li'), bt = el('button'); bt.type = 'button';
@@ -328,6 +412,9 @@
 
   // ================= LÁ SỐ =================
   var GRID = { 5: [1, 1], 6: [1, 2], 7: [1, 3], 8: [1, 4], 9: [2, 4], 10: [3, 4], 11: [4, 4], 0: [4, 3], 1: [4, 2], 2: [4, 1], 3: [3, 1], 4: [2, 1] };
+  var lasoSeen = false, lasoNam = 0;
+  // Ngày dương ứng với mùng 1 tháng 6 âm của năm âm (để tính vận cả năm)
+  function lasoNamSolar(namAm) { var d = { y: namAm, m: 5, d: 1 }; for (var i = 0; i < 130; i++) { var a = LC.solarToLunar(d.d, d.m, d.y); if (a.y === namAm && a.m === 6) return d; d = LC.addDays(d.y, d.m, d.d, 1); } return { y: namAm, m: 7, d: 15 }; }
   function renderLaSo() {
     var b = $('lasoBody'); clear(b); var p = active();
     if (!p || p.gio < 0) {
@@ -336,7 +423,79 @@
       var bt = el('button', 'btn primary', p ? 'Bổ sung giờ sinh' : 'Thêm người'); bt.type = 'button'; bt.addEventListener('click', function () { openP(p); }); c.appendChild(bt); b.appendChild(c); return;
     }
     var r; try { r = LS.lapLaSo(p); } catch (e) { b.appendChild(el('p', 'card', e.message)); return; }
-    var hs = r.hoSo, grid = el('div', 'laso'); grid.setAttribute('role', 'grid'); grid.setAttribute('aria-label', 'Lá số 12 cung');
+    var hs = r.hoSo, namNay = r.namXem;
+    // 1. Cách đọc
+    var cd = el('details', 'card acc-ls'); cd.open = !lasoSeen; lasoSeen = true;
+    cd.appendChild(el('summary', null, 'Cách đọc lá số trong 1 phút'));
+    var ulcd = el('ul', 'bl');
+    ['Lá số chia cuộc đời thành 12 mặt (gọi là 12 cung): bản thân, công việc, tiền bạc, vợ chồng, sức khỏe, nhà cửa...',
+     'Mỗi mặt có các sao. Sao tốt làm mặt đó thuận lợi, sao xấu làm mặt đó cần lưu ý. App đã chấm sẵn thành 4 mức: Thuận lợi, Khá, Bình thường, Cần lưu ý.',
+     'Cứ 10 năm cuộc đời đi qua một cung (gọi là đại vận): cho biết chủ đề chính của giai đoạn đó.',
+     'Mỗi năm có một cung là trọng tâm (gọi là tiểu hạn), cộng thêm 4 sao của năm (tứ hóa) rơi vào các mặt khác nhau.',
+     'Đọc nhanh: xem mục "Theo từng năm" để biết năm nay và các năm tới cần chú ý gì.'].forEach(function (t) { ulcd.appendChild(el('li', null, t)); });
+    cd.appendChild(ulcd); b.appendChild(cd);
+
+    // 2. Tính cách
+    var tc = el('section', 'card'); tc.appendChild(el('h3', null, hs.ten + ' là người thế nào'));
+    var menh = r.cung[0], chinh = menh.sao.filter(function (x) { return x.loai === 'chinh'; });
+    if (!chinh.length) chinh = r.cung[6].sao.filter(function (x) { return x.loai === 'chinh'; });
+    var ultc = el('ul', 'bl');
+    chinh.forEach(function (x) { ultc.appendChild(el('li', null, cap1(LS.SAO_NGAN[x.ten]) + ' (sao ' + x.ten + ' ở cung Mệnh' + (menh.sao.indexOf(x) < 0 ? ', mượn từ cung đối diện' : '') + ').')); });
+    menh.sao.filter(function (x) { return x.loai !== 'chinh'; }).forEach(function (x) { ultc.appendChild(el('li', x.loai === 'sat' ? 'bad-t' : 'good-t', cap1(LS.SAO_NGAN[x.ten]) + ' (sao ' + x.ten + ').')); });
+    r.nhanXet.filter(function (t) { return /Cục|Mệnh khắc|Mệnh sinh/.test(t); }).forEach(function (t) { ultc.appendChild(el('li', 'muted', t)); });
+    tc.appendChild(ultc);
+    tc.appendChild(el('p', 'muted small', 'Mệnh ' + hs.napAm.ten + ' · ' + r.cuc + ' · ' + r.amDuong));
+    b.appendChild(tc);
+
+    // 3. Theo từng năm
+    var tn = el('section', 'card'); tn.appendChild(el('h3', null, 'Theo từng năm'));
+    var chips = el('div', 'chips'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Chọn năm');
+    var tnBody = el('div');
+    if (!lasoNam) lasoNam = namNay;
+    for (var yy = namNay - 1; yy <= namNay + 8; yy++) (function (yy) {
+      var tu = yy - hs.amLich.y + 1, bt = el('button', 'chip', String(yy)); bt.type = 'button';
+      bt.appendChild(el('small', null, tu + ' tuổi')); bt.setAttribute('aria-pressed', String(yy === lasoNam));
+      bt.addEventListener('click', function () { lasoNam = yy; chips.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c === bt)); }); veNam(); });
+      chips.appendChild(bt);
+    })(yy);
+    function veNam() {
+      clear(tnBody); var v = LS.vanTheoNam(p, lasoNam);
+      tnBody.appendChild(el('p', 'muted', 'Năm ' + v.nam + ' (' + v.namAm + ') · ' + v.tuoiMu + ' tuổi (tuổi mụ)'));
+      var bx = el('div', 'van-item'), bb = el('b'); bb.appendChild(document.createTextNode('Trọng tâm năm: ' + v.tieuHan.y + ' ')); bb.appendChild(badge(v.tieuHan.dg.muc)); bx.appendChild(bb);
+      bx.appendChild(el('p', null, cap1(v.tieuHan.dg.loi) + '.')); tnBody.appendChild(bx);
+      if (v.daiVan) { var dvx = el('div', 'van-item'), dvb = el('b'); dvb.appendChild(document.createTextNode('Giai đoạn ' + v.daiVan.tu + '–' + v.daiVan.den + ' tuổi: ' + v.daiVan.y + ' ')); dvb.appendChild(badge(v.daiVan.dg.muc)); dvx.appendChild(dvb); dvx.appendChild(el('p', 'muted', cap1(v.daiVan.dg.loi) + '.')); tnBody.appendChild(dvx); }
+      // 6 mặt của năm: lấy ngày giữa năm âm (mùng 1 tháng 6) để tính
+      var g = LS.cacMat(p, lasoNamSolar(lasoNam).y, lasoNamSolar(lasoNam).m, lasoNamSolar(lasoNam).d, 'nam');
+      tnBody.appendChild(el('p', 'sub-h', 'Các mặt trong năm'));
+      var ml = el('div', 'mat-mini'); g.forEach(function (x) { var row = el('div', 'mm-row'); row.appendChild(el('b', null, x.ten)); row.appendChild(badge(x.muc)); row.appendChild(el('span', 'muted small', cap1(x.loi))); ml.appendChild(row); }); tnBody.appendChild(ml);
+      bullets(tnBody, 'Sao của năm (tứ hóa)', v.luuHoa.filter(function (h) { return h.cung; }).map(function (h) { return h.hoa + ' (' + h.sao + ') vào chuyện ' + h.y; }));
+      bullets(tnBody, 'Nên', v.nen.map(cap1), 'good-t'); bullets(tnBody, 'Nên tránh', v.tranh.map(cap1), 'bad-t');
+      if (v.vanNam) bullets(tnBody, 'Vận hạn theo tuổi', v.vanNam.muc.map(function (m) { return m.ten + ': ' + m.ct; }));
+    }
+    tn.appendChild(chips); tn.appendChild(tnBody); b.appendChild(tn); veNam();
+
+    // 4. 12 mặt cả đời
+    var cm = el('details', 'card acc-ls'); cm.appendChild(el('summary', null, 'Các mặt cuộc đời (cả đời)'));
+    cm.appendChild(el('p', 'muted small', 'Chạm vào một mặt để xem các sao và ý nghĩa.'));
+    var cml = el('div', 'mat-mini');
+    LS.cacMatCuocSong(r).forEach(function (x) {
+      var row = el('button', 'mm-row tap'); row.type = 'button';
+      row.appendChild(el('b', null, cap1(x.y))); row.appendChild(badge(x.dg.muc)); row.appendChild(el('span', 'muted small', cap1(x.dg.loi) + ' (cung ' + x.cung.ten + ')'));
+      row.addEventListener('click', function () { openCung(x.cung, r); }); cml.appendChild(row);
+    });
+    cm.appendChild(cml); b.appendChild(cm);
+
+    // 5. Các giai đoạn 10 năm
+    var gd = el('details', 'card acc-ls'); gd.appendChild(el('summary', null, 'Các giai đoạn 10 năm (đại vận)'));
+    var gdl = el('div', 'mat-mini');
+    LS.cacDaiVan(r).forEach(function (x) {
+      var row = el('div', 'mm-row' + (x.hienTai ? ' now' : ''));
+      row.appendChild(el('b', null, x.tu + '–' + x.den + ' tuổi' + (x.hienTai ? ' (hiện tại)' : ''))); row.appendChild(badge(x.dg.muc));
+      row.appendChild(el('span', 'muted small', 'Chủ đề: ' + x.y + '. ' + cap1(x.dg.loi) + '.')); gdl.appendChild(row);
+    });
+    gd.appendChild(gdl); b.appendChild(gd);
+
+    var grid = el('div', 'laso'); grid.setAttribute('role', 'grid'); grid.setAttribute('aria-label', 'Lá số 12 cung');
     r.cung.forEach(function (c) {
       var pos = GRID[c.chi], cell = el('div', 'cung tap' + (c.ten === 'Mệnh' ? ' menh' : '') + (c.tieuHan ? ' th' : ''));
       cell.style.gridRow = pos[0]; cell.style.gridColumn = pos[1]; cell.setAttribute('role', 'button'); cell.tabIndex = 0;
@@ -352,10 +511,10 @@
     var mid = el('div', 'cung center'); mid.style.gridRow = '2 / span 2'; mid.style.gridColumn = '2 / span 2';
     [hs.ten, 'Âm lịch ' + hs.amLich.d + '/' + hs.amLich.m + (hs.amLich.leap ? ' nhuận' : '') + ' ' + hs.tuoi, 'Giờ ' + LC.CHI[hs.gio] + ' · ' + r.amDuong, 'Mệnh ' + hs.napAm.ten, r.cuc].forEach(function (t, i) { mid.appendChild(el(i ? 'p' : 'b', null, t)); });
     grid.appendChild(mid);
-    var card = el('section', 'card'); card.appendChild(el('h3', null, 'Lá số ' + hs.ten)); card.appendChild(grid);
+    var card = el('details', 'card acc-ls'); card.appendChild(el('summary', null, 'Lá số đầy đủ (bảng 12 cung)')); card.appendChild(grid);
     card.appendChild(el('p', 'muted small', 'Chạm vào một cung để xem chi tiết. Số dưới mỗi cung là đại vận (tuổi). TH = tiểu hạn năm ' + r.namXem + '. Viền vàng là cung Mệnh.')); b.appendChild(card);
 
-    var tom = el('section', 'card'); tom.appendChild(el('h3', null, 'Tóm tắt'));
+    var tom = el('details', 'card acc-ls'); tom.appendChild(el('summary', null, 'Thông số kỹ thuật'));
     var kv = el('dl', 'kv');
     function k(a, v) { var d = el('div'); d.appendChild(el('dt', null, a)); d.appendChild(el('dd', null, v)); kv.appendChild(d); }
     k('Mệnh', 'cung ' + r.menh.ten); k('Thân', 'cung ' + r.than.ten + ' (cư ' + r.than.cung + ')'); k('Cục', r.cuc);
@@ -363,7 +522,7 @@
     k('Tiểu hạn ' + r.namXem, 'cung ' + r.tieuHan.cung + ' (' + r.tieuHan.chi + ')'); k('Tứ hóa', r.tuHoa.join('; '));
     tom.appendChild(kv); r.nhanXet.forEach(function (t) { tom.appendChild(el('p', 'note', t)); }); b.appendChild(tom);
 
-    var ds = el('details', 'card'); ds.appendChild(el('summary', null, 'Danh sách 12 cung'));
+    var ds = el('details', 'card acc-ls'); ds.appendChild(el('summary', null, 'Danh sách sao 12 cung'));
     var ul2 = el('ul', 'list'); r.cung.forEach(function (c) { var li = el('li'); li.appendChild(el('b', null, c.ten + ' (' + c.can + ' ' + c.chiTen + ')' + (c.laThan ? ' · Thân' : ''))); li.appendChild(el('span', 'muted', c.sao.map(function (s) { return s.ten + (s.hoa ? ' ' + s.hoa : ''); }).join(', ') || 'Không có sao chính')); ul2.appendChild(li); });
     ds.appendChild(ul2); b.appendChild(ds);
     b.appendChild(el('p', 'foot muted', 'Lá số cơ bản: 14 chính tinh, phụ tinh chính, tứ hóa, đại vận, tiểu hạn. Chưa xét miếu vượng hãm và các sao nhỏ; luận giải chi tiết nên tham khảo thêm sách hoặc người có chuyên môn.'));
@@ -563,6 +722,7 @@
 
   function init() {
     initTheme(); load(); ensureDefaults(); buildGio();
+    document.querySelectorAll('#matSeg button').forEach(function (bt) { bt.addEventListener('click', function () { matCap = bt.getAttribute('data-cap'); renderMat(active()); }); });
     $('btnPrev').addEventListener('click', function () { step(-1); });
     $('btnNext').addEventListener('click', function () { step(1); });
     $('btnToday').addEventListener('click', function () { sel = today(); renderNgay(); });

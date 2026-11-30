@@ -546,6 +546,7 @@
     chonNgay: chonNgay, canhBaoNamViec: canhBaoNamViec, suKienTrongNgay: suKienTrongNgay, suKienSapToi: suKienSapToi,
     todayVN: todayVN, gioChiIndex: gioChiIndex, addDays: addDays, pad: pad, validDate: validDate, cungMenh: cungMenh,
     tuoiXungNgay: tuoiXungNgay, napAm: napAm, yearCanChi: yearCanChi, dayCanChi: dayCanChi, mod: mod,
+    chiRelation: chiRelation, canRelation: canRelation, hanhRelation: hanhRelation,
     CAN: CAN, CHI: CHI, CON_GIAP: CON_GIAP, GIO_RANGE: GIO_RANGE, VIEC: VIEC, VIEC_CHON: VIEC_CHON, NAP_AM: NAP_AM, CAN_HANH: CAN_HANH
   };
 });

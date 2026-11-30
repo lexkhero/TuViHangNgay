@@ -2,6 +2,13 @@
 
 Số phiên bản nằm trong `version.js`. Mỗi lần cập nhật: tăng số phiên bản, ghi vào file này, rồi đẩy lên GitHub. Điện thoại sẽ hiện thông báo "Đã có phiên bản mới".
 
+## 2.4.0 (30/11/2026)
+- Tab Ngày: thêm "Các mặt cuộc sống" (Công việc, Tiền bạc, Gia đình, Sức khỏe, Nhà cửa, Đi lại) xem theo Ngày, Tháng hoặc Năm của ngày đang chọn; mỗi mặt có mức, lời nhận định, nên/tránh và lý do.
+- Tab Ngày: tách "Vận tháng" (đứng trước) và "Vận năm". Vận tháng có nhận định, trọng tâm tháng theo lá số, ngày tốt nhất, ngày xung tuổi, ngày đặc biệt. Vận năm có trọng tâm năm, giai đoạn 10 năm, tứ hóa của năm, nên/tránh.
+- Tab Ngày: các phần chung (vận tháng, vận năm, tuổi, giờ hoàng đạo, sao, 7 ngày tới, chi tiết) thu gọn; mở mục này thì mục kia tự đóng.
+- Tab Lá số: viết lại bằng lời dễ hiểu: cách đọc, tính cách, xem theo từng năm tuổi (chọn năm), các mặt cả đời, các giai đoạn 10 năm. Bảng 12 cung và thông số kỹ thuật chuyển vào mục thu gọn.
+- Telegram: bản tin hằng ngày thêm 6 mặt hôm nay; mùng 1 có vận tháng chi tiết; mùng 1 Tết có trọng tâm năm.
+
 ## 2.3.1 (30/11/2026)
 - Mục có thể mở rộng (Vận năm, Chi tiết ngày, Nên làm, Kiêng kỵ, Xem thêm) có mũi tên chỉ xuống, quay lên khi đang mở.
 - Hiệu ứng chuyển động nhẹ khi đổi tab, mở hộp chọn, mở nội dung và lịch tháng hiện ra (tắt khi máy bật chế độ giảm chuyển động).

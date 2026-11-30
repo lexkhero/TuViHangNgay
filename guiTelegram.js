@@ -121,20 +121,27 @@ function buildMessage(day, profile, events, pageUrl) {
     L.push(esc(info.tuoi.loiKhuyen));
   }
 
-  // đầu tháng: vận tháng + ngày tốt trong tháng
-  if (info.am.d === 1 && profile) {
+  // 6 mặt cuộc sống hôm nay
+  if (profile) {
+    const ICON = ['⚠️', '▫️', '✅', '🌟'];
     L.push('');
-    L.push(`<b>Tháng ${info.am.m} âm (${esc(info.canChi.thang)})</b>: ${esc((info.thangVoiTuoi || '').toLowerCase())} với tuổi bạn.`);
-    const top = [];
-    for (let i = 0; i < 30; i++) {
-      const t = LC.addDays(day.y, day.m, day.d, i), a = LC.solarToLunar(t.d, t.m, t.y);
-      if (a.m !== info.am.m || a.leap !== info.am.leap) break;
-      const x = LC.dayInfo(t.y, t.m, t.d, profile); top.push({ t, x });
-    }
-    top.sort((a, b) => b.x.diem - a.x.diem);
-    L.push('Ngày tốt nhất tháng: ' + esc(top.slice(0, 5).sort((a, b) => a.x.jd - b.x.jd).map(o => `${p2(o.t.d)}/${p2(o.t.m)} (${o.x.diem})`).join(', ')));
-    const xau = top.filter(o => o.x.tuoi && (o.x.tuoi.biXung || o.x.tuoi.chi.k === 'xung')).map(o => `${p2(o.t.d)}/${p2(o.t.m)}`);
-    if (xau.length) L.push('Ngày xung tuổi trong tháng: ' + esc(xau.join(', ')));
+    L.push('<b>Các mặt hôm nay</b>');
+    LS.cacMat(profile, day.y, day.m, day.d, 'ngay').forEach(x => {
+      let t = `${ICON[x.muc]} <b>${esc(x.ten)}</b> (${esc(x.nhan.toLowerCase())}): ${esc(x.loi)}`;
+      if (x.muc >= 2 && x.nen.length) t += '. Nên: ' + esc(x.nen.join('; '));
+      if (x.muc === 0 && x.tranh.length) t += '. Tránh: ' + esc(x.tranh.join('; '));
+      L.push(t + (x.trongTam ? ' (trọng tâm hôm nay)' : ''));
+    });
+  }
+
+  // đầu tháng: vận tháng chi tiết
+  if (info.am.d === 1 && profile) {
+    const vt = LS.vanThang(profile, day.y, day.m, day.d, events);
+    L.push('');
+    L.push(`<b>Vận tháng ${vt.thangAm}${vt.leap ? ' nhuận' : ''} âm (${esc(vt.canChi)})</b>: ${vt.soTot} ngày tốt, ${vt.soXau} ngày xấu`);
+    vt.loi.forEach(t => L.push('• ' + esc(t)));
+    if (vt.xung.length) L.push('• Ngày xung tuổi: ' + esc(vt.xung.map(o => `${p2(o.d.d)}/${p2(o.d.m)}`).join(', ')));
+    LS.cacMat(profile, day.y, day.m, day.d, 'thang').filter(x => x.muc !== 1).forEach(x => L.push(`• ${esc(x.ten)}: ${esc(x.nhan.toLowerCase())}, ${esc(x.loi)}`));
   }
   // đầu năm: vận năm + lá số
   if (info.laDauNam && info.vanNam) {
@@ -142,8 +149,11 @@ function buildMessage(day, profile, events, pageUrl) {
     L.push(`<b>Vận năm ${esc(info.vanNam.nam)}</b> (tuổi mụ ${info.vanNam.tuoiMu})`);
     info.vanNam.muc.forEach(m => L.push(`• ${esc(m.ten)}: ${esc(m.ct)}`));
     try {
-      const ls = LS.lapLaSo(profile, info.am.y);
-      L.push(`• Lá số: đại vận cung ${esc(ls.daiVanHienTai ? ls.daiVanHienTai.cung + ' (' + ls.daiVanHienTai.tu + '-' + ls.daiVanHienTai.den + ' tuổi)' : '-')}, tiểu hạn cung ${esc(ls.tieuHan.cung)}.`);
+      const v = LS.vanTheoNam(profile, info.am.y);
+      L.push(`• Trọng tâm năm: ${esc(v.tieuHan.y)} (${esc(v.tieuHan.dg.nhan.toLowerCase())}): ${esc(v.tieuHan.dg.loi)}`);
+      if (v.daiVan) L.push(`• Giai đoạn ${v.daiVan.tu}-${v.daiVan.den} tuổi: ${esc(v.daiVan.y)}`);
+      if (v.nen.length) L.push('• Nên: ' + esc(v.nen.join('; ')));
+      if (v.tranh.length) L.push('• Tránh: ' + esc(v.tranh.join('; ')));
     } catch (e) { /* thiếu giờ sinh hoặc giới tính: bỏ qua lá số */ }
   }
   L.push('');

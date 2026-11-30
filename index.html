@@ -75,9 +75,15 @@
       <article class="card bad"><h3><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg> Nên tránh</h3><ul id="listKy" class="tags"></ul><button type="button" class="more-btn" id="moreKy" hidden aria-controls="listKy"></button></article>
     </section>
 
-    <section id="cardTuoi" class="card" aria-labelledby="tTuoi" hidden>
-      <h3 id="tTuoi"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg> <span id="tTuoiText">Dành cho tuổi của bạn</span></h3>
-      <div id="tuoiBody"></div>
+    <section id="cardMat" class="card" aria-labelledby="tMat">
+      <div class="row-between"><h3 id="tMat">Các mặt cuộc sống</h3></div>
+      <div class="mode-seg seg3" id="matSeg" role="group" aria-label="Xem theo">
+        <button type="button" data-cap="ngay" aria-pressed="true">Ngày</button>
+        <button type="button" data-cap="thang" aria-pressed="false">Tháng</button>
+        <button type="button" data-cap="nam" aria-pressed="false">Năm</button>
+      </div>
+      <p id="matSub" class="muted small"></p>
+      <div id="matBody" class="mat-list"></div>
     </section>
     <section id="cardSetup" class="card setup" hidden>
       <h3>Thêm ngày giờ sinh để xem theo tuổi</h3>
@@ -85,26 +91,18 @@
       <button type="button" class="btn primary" data-go="hoso">Thêm người</button>
     </section>
 
-    <details class="card" id="detNam"><summary>Vận năm và tháng</summary><div id="vanBody"></div></details>
-    <details class="card"><summary>Chi tiết ngày và cách tính điểm</summary><dl id="detail" class="kv"></dl></details>
+    <details class="card acc" id="detThang"><summary id="sumThang">Vận tháng</summary><div id="thangBody"></div></details>
+    <details class="card acc" id="detNam"><summary id="sumNam">Vận năm</summary><div id="vanBody"></div></details>
+    <details class="card acc" id="cardTuoi" hidden><summary id="tTuoiText">Dành cho tuổi của bạn</summary><div id="tuoiBody"></div></details>
     </div>
     <div class="col col-b">
-    <section class="card" aria-labelledby="tGio">
-      <h3 id="tGio"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Giờ hoàng đạo</h3>
+    <details class="card acc" id="detGio"><summary>Giờ hoàng đạo</summary>
       <ul id="gioGrid" class="gio"></ul>
       <p class="legend muted"><span class="hdot hd"></span> Hoàng đạo <span class="hdot hac"></span> Hắc đạo</p>
-    </section>
-
-    <section class="card" aria-labelledby="tSao">
-      <h3 id="tSao"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg> Sao và ngày kỵ</h3>
-      <div id="saoBody"></div>
-    </section>
-
-    <section class="card" aria-labelledby="t7">
-      <h3 id="t7"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> 7 ngày tới</h3>
-      <ul id="week" class="week"></ul>
-    </section>
-
+    </details>
+    <details class="card acc"><summary>Sao tốt, sao xấu và ngày kỵ</summary><div id="saoBody"></div></details>
+    <details class="card acc"><summary>7 ngày tới</summary><ul id="week" class="week"></ul></details>
+    <details class="card acc"><summary>Chi tiết ngày và cách tính điểm</summary><dl id="detail" class="kv"></dl></details>
     </div>
     </div>
   </section>
