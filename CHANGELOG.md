@@ -2,6 +2,10 @@
 
 Số phiên bản nằm trong `version.js`. Mỗi lần cập nhật: tăng số phiên bản, ghi vào file này, rồi đẩy lên GitHub. Điện thoại sẽ hiện thông báo "Đã có phiên bản mới".
 
+## 2.2.0 (30/11/2026)
+- Lịch tháng: ngày hoàng đạo và hắc đạo có chấm tròn màu xanh/đỏ ở dưới ô; ngày giỗ hoặc sự kiện có ngôi sao vàng ở góc trên.
+- Thông tin cố định: Mr.Lee, sinh 05/05/1990, nam, giờ Dần, giỗ bố 21/3 âm lịch. Dữ liệu này luôn có sẵn sau khi đẩy git hoặc xóa bộ nhớ trình duyệt.
+
 ## 2.1.0 (30/11/2026)
 - Lịch tháng: lưới tháng có ngày âm, tô màu tốt/xấu theo tuổi, đánh dấu mùng 1, rằm, sự kiện riêng; tóm tắt ngày tốt nhất, ngày xung tuổi, lễ trong tháng.
 - Vuốt trái/phải để đổi ngày (hoặc tháng) trên điện thoại.

@@ -65,6 +65,20 @@
     } catch (e) { data = sanitize(null); }
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { } }
+  // Thông tin cố định của chủ app: luôn có sẵn sau khi đẩy git hoặc xóa bộ nhớ trình duyệt.
+  var DEFAULT_PROFILE = { id: 'mr-lee', ten: 'Mr.Lee', gioiTinh: 'nam', d: 5, m: 5, y: 1990, gio: 2 };
+  var DEFAULT_EVENT = { id: 'gio-bo', ten: 'Giỗ bố', loai: 'am', d: 21, m: 3, nhacTruoc: 3 };
+  function ensureDefaults() {
+    var changed = false;
+    if (!data.profiles.some(function (p) { return p.d === DEFAULT_PROFILE.d && p.m === DEFAULT_PROFILE.m && p.y === DEFAULT_PROFILE.y; })) {
+      data.profiles.push(Object.assign({}, DEFAULT_PROFILE)); changed = true;
+    }
+    if (!data.activeId) data.activeId = DEFAULT_PROFILE.id;
+    if (!data.events.some(function (e) { return e.ten === DEFAULT_EVENT.ten; })) {
+      data.events.push(Object.assign({}, DEFAULT_EVENT)); changed = true;
+    }
+    if (changed) save();
+  }
   function active() { for (var i = 0; i < data.profiles.length; i++) if (data.profiles[i].id === data.activeId) return data.profiles[i]; return null; }
 
   // ================= điều hướng =================
@@ -259,7 +273,8 @@
       b.style.setProperty('--tc', tierColor(x.diem));
       b.appendChild(el('span', 'sd', String(d.d)));
       b.appendChild(el('span', 'ld' + (x.am.d === 1 ? ' l1' : ''), x.am.d === 1 ? x.am.d + '/' + x.am.m : String(x.am.d)));
-      var mk = el('span', 'mks'); if (special) mk.appendChild(el('i', 'mk', '●')); if (ev.length) mk.appendChild(el('i', 'mk ev', '●')); b.appendChild(mk);
+      var mk = el('span', 'mks'); if (special) mk.appendChild(el('i', 'mk', '●')); if (ev.length) mk.appendChild(el('i', 'mk ev', '★')); b.appendChild(mk);
+      b.appendChild(el('i', 'hdot ' + (x.hoangDao ? 'hd' : 'hac')));
       b.setAttribute('aria-label', THU_NGAN[x.thuIdx] + ' ' + vnDate(d) + ', âm ' + x.am.d + '/' + x.am.m + ', ' + x.xepLoai + ' ' + x.diem + ' điểm' + (ev.length ? ', ' + ev.map(function (e) { return e.ten; }).join(', ') : ''));
       (function (d) { b.addEventListener('click', function () { sel = d; go('ngay', d, 'day'); }); })(d);
       row.appendChild(b);
@@ -531,7 +546,7 @@
 
   // ================= khởi tạo =================
   function init() {
-    load(); buildGio();
+    load(); ensureDefaults(); buildGio();
     $('btnPrev').addEventListener('click', function () { step(-1); });
     $('btnNext').addEventListener('click', function () { step(1); });
     $('btnToday').addEventListener('click', function () { sel = today(); renderNgay(); });
