@@ -246,3 +246,119 @@ input[type="text"]:hover { border-color: var(--primary); }
 .cung.center { align-items: center; justify-content: center; text-align: center; gap: 2px; background: linear-gradient(180deg, rgba(124,58,237,.18), rgba(124,58,237,.05)); font-size: 13px; }
 .cung.center b { font-size: 16px; }
 @media (min-width: 560px) { .cung, .c-hd b, .c-hd span, .c-ft { font-size: 13px; } .laso { gap: 6px; } }
+
+/* ===== v2.1: lịch tháng, ô ngày, thu gọn, desktop 2 cột, toast ===== */
+.mode-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 4px 0 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.mode-seg button { min-height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
+.mode-seg button[aria-pressed="true"] { background: var(--primary-strong); color: #fff; }
+.mode-seg button:hover:not([aria-pressed="true"]) { color: var(--text); }
+
+.date-btn { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); min-width: 0; flex: 1 1 auto; max-width: 280px; justify-content: center; }
+.date-btn:hover, .date-btn:focus-within { border-color: var(--primary); }
+.date-btn:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.date-btn span { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.date-btn .ico { color: var(--muted); }
+.date-btn input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; min-height: 0; }
+.date-btn input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+
+.who-btn .short { display: none; }
+@media (max-width: 413px) { .who-btn .full { display: none; } .who-btn .short { display: inline; } }
+
+.more-btn { margin-top: 10px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--primary); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.tags li[hidden] { display: none; }
+
+.week .why { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+
+/* Lịch tháng */
+.month-card { padding: 12px; }
+.month-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 8px; }
+.month-head h3 { margin: 0; }
+.wd { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 4px; }
+.wd span { text-align: center; font-size: 12px; color: var(--muted); font-weight: 600; }
+.wd span:last-child { color: var(--bad); }
+.mgrid { display: grid; gap: 4px; }
+.mrow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.mcell { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 56px; padding: 4px 2px; border-radius: 10px; border: 1px solid var(--line); color: var(--text); font: inherit; cursor: pointer;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 22%, transparent), color-mix(in srgb, var(--tc) 8%, transparent)); transition: border-color .2s ease, transform .15s ease; }
+.mcell:hover { border-color: var(--primary); }
+.mcell:active { transform: scale(.96); }
+.mcell .sd { font-weight: 700; font-size: 16px; line-height: 1.2; }
+.mcell .ld { font-size: 12px; color: var(--muted); line-height: 1.2; }
+.mcell .ld.l1 { color: var(--accent); font-weight: 700; }
+.mcell .mks { position: absolute; top: 2px; right: 4px; display: flex; gap: 1px; font-size: 9px; line-height: 1; }
+.mk { color: var(--accent); font-style: normal; }
+.mk.ev { color: #60a5fa; }
+.mcell.out { opacity: .38; }
+.mcell.today { box-shadow: 0 0 0 2px var(--accent) inset; }
+.mcell.sel { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary) inset; }
+.legend .mk { font-size: 12px; }
+@supports not (background: color-mix(in srgb, red 10%, transparent)) { .mcell { background: rgba(255,255,255,.04); border-bottom: 3px solid var(--tc); } }
+
+/* Lá số: ô bấm được */
+.cung.tap { cursor: pointer; transition: border-color .2s ease, background-color .2s ease; }
+.cung.tap:hover { border-color: var(--primary); background: rgba(167,139,250,.08); }
+.dlg-body h2 { margin: 0 0 6px; font-size: 20px; }
+
+/* Toast */
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(80px + var(--safe-b)); z-index: 30; display: flex; align-items: center; gap: 12px; width: min(440px, calc(100vw - 24px)); padding: 10px 12px 10px 16px; border-radius: 14px; background: #1f2850; border: 1px solid var(--primary); box-shadow: 0 12px 30px rgba(0,0,0,.5); }
+.toast span { flex: 1; font-weight: 600; }
+
+/* Hiệu ứng vuốt */
+.slide-l { animation: slideL .22s ease-out; } .slide-r { animation: slideR .22s ease-out; }
+@keyframes slideL { from { opacity: .3; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes slideR { from { opacity: .3; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+
+/* Thứ tự khối trên mobile (một cột) */
+#dayView { display: flex; flex-direction: column; }
+#dayView[hidden] { display: none; }
+#dayView .col { display: contents; }
+#banner { order: 1; } #dayView .hero { order: 2; } #dayView .grid2 { order: 3; } #cardTuoi, #cardSetup { order: 4; }
+#dayView section[aria-labelledby="tGio"] { order: 5; } #dayView section[aria-labelledby="tSao"] { order: 6; } #dayView section[aria-labelledby="t7"] { order: 7; }
+#detNam { order: 8; } #dayView details:not(#detNam) { order: 9; }
+#dayView .grid2 { margin-bottom: 12px; }
+
+/* Màn nhỏ 320px */
+@media (max-width: 359px) {
+  main, .top { padding-left: 10px; padding-right: 10px; }
+  .laso { gap: 3px; } .cung { padding: 3px; }
+  .cung.center { font-size: 12px; } .cung.center b { font-size: 14px; }
+  .mcell { min-height: 50px; } .mcell .sd { font-size: 15px; }
+  .datebar-mid { gap: 6px; } .chip-btn { padding: 0 10px; }
+}
+
+/* Điện thoại xoay ngang: thanh tab gọn, icon và chữ nằm ngang */
+@media (orientation: landscape) and (max-height: 500px) {
+  .tabbar a { flex-direction: row; min-height: 44px; gap: 6px; }
+  body { padding-bottom: calc(60px + var(--safe-b)); }
+  .toast { bottom: calc(60px + var(--safe-b)); }
+}
+
+/* Desktop: 2 cột cho tab Ngày, các tab khác giữ 720px */
+.view { max-width: 720px; margin: 0 auto; }
+@media (min-width: 1024px) {
+  .top { max-width: 1080px; }
+  main { max-width: 1080px; }
+  #v-ngay { max-width: none; }
+  #v-ngay > .mode-seg, #v-ngay > .datebar { max-width: 720px; margin-left: auto; margin-right: auto; }
+  #dayView { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 16px; align-items: start; }
+  #dayView .col { display: flex; flex-direction: column; }
+  #dayView .grid2 { grid-template-columns: 1fr; }
+  #monthView { max-width: 860px; margin: 0 auto; }
+  .mcell { min-height: 76px; } .mcell .sd { font-size: 18px; }
+  .gio { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 1280px) { #dayView .grid2 { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { .slide-l, .slide-r { animation: none; } }
+
+/* Sửa sau kiểm thử 2.1 */
+.toast[hidden] { display: none; }
+.date-btn span#dateText { display: flex; flex-direction: column; align-items: center; line-height: 1.15; overflow: hidden; }
+.date-btn span#dateText b, .date-btn span#dateText small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.date-btn span#dateText small { font-size: 12px; color: var(--muted); font-weight: 500; }
+@media (max-width: 479px) { .date-btn .ico { display: none; } .date-btn { padding: 0 8px; } }
+@media (max-width: 359px) { .date-btn span#dateText b { font-size: 15px; } }
+.kv.stack div { display: block; }
+.kv.stack dd { text-align: left; margin-top: 2px; }
+.chip-btn { display: inline-flex; align-items: center; gap: 6px; }
+.chip-btn .ico { display: none; width: 18px; height: 18px; }
+@media (max-width: 389px) { .chip-btn { width: 44px; padding: 0; justify-content: center; } .chip-btn span { display: none; } .chip-btn .ico { display: block; } }

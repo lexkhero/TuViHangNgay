@@ -6,7 +6,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var THU_NGAN = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
   var data = { profiles: [], activeId: null, events: [] };
-  var sel = null, route = 'ngay';
+  var sel = null, route = 'ngay', mode = 'day', moreOpen = { nen: false, ky: false };
 
   // ================= tiện ích =================
   var SVGNS = 'http://www.w3.org/2000/svg';
@@ -71,25 +71,53 @@
   var TITLES = { ngay: 'Tử vi hằng ngày', chon: 'Chọn ngày tốt', laso: 'Lá số tử vi', sukien: 'Sự kiện riêng', hoso: 'Hồ sơ' };
   function parseRoute() {
     var h = (location.hash || '').replace(/^#\/?/, ''), parts = h.split('/');
-    var old = parseISO(h); if (old) return { r: 'ngay', d: old }; // tương thích #YYYY-MM-DD
+    var old = parseISO(h); if (old) return { r: 'ngay', d: old, m: 'day' }; // tương thích #YYYY-MM-DD
+    if (parts[0] === 'thang') return { r: 'ngay', d: parseISO(parts[1]), m: 'month' };
     var r = TITLES[parts[0]] ? parts[0] : 'ngay';
-    return { r: r, d: r === 'ngay' ? parseISO(parts[1]) : null };
+    return { r: r, d: r === 'ngay' ? parseISO(parts[1]) : null, m: 'day' };
   }
-  function go(r, d) { var h = '#/' + r + (r === 'ngay' && d ? '/' + iso(d) : ''); if (location.hash !== h) location.hash = h; else applyRoute(); }
+  function hashFor(r, d, m) { return r === 'ngay' ? '#/' + (m === 'month' ? 'thang' : 'ngay') + (d ? '/' + iso(d) : '') : '#/' + r; }
+  function go(r, d, m) { var h = hashFor(r, d, m || 'day'); if (location.hash !== h) location.hash = h; else applyRoute(); }
   function applyRoute() {
-    var pr = parseRoute(); route = pr.r; if (pr.d) sel = pr.d; if (!sel) sel = today();
+    var pr = parseRoute(); route = pr.r; if (pr.d) sel = pr.d; if (!sel) sel = today(); if (route === 'ngay') mode = pr.m;
     Object.keys(TITLES).forEach(function (k) { $('v-' + k).hidden = k !== route; });
     document.querySelectorAll('.tabbar a').forEach(function (a) { var on = a.getAttribute('data-tab') === route; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $('pageTitle').textContent = TITLES[route];
     renderWho(); ({ ngay: renderNgay, chon: renderChonInit, laso: renderLaSo, sukien: renderSuKien, hoso: renderHoSo })[route]();
   }
-  function renderWho() { var p = active(), b = $('btnWho'); clear(b); b.appendChild(icon('user')); b.appendChild(el('span', null, p ? p.ten : 'Thêm người')); }
+  function renderWho() {
+    var p = active(), b = $('btnWho'); clear(b); b.appendChild(icon('user'));
+    var full = p ? p.ten : 'Thêm người', words = full.trim().split(/\s+/), short = p ? words[words.length - 1] : 'Thêm';
+    b.appendChild(el('span', 'full', full)); b.appendChild(el('span', 'short', short));
+    b.setAttribute('aria-label', p ? 'Đang xem: ' + full + '. Bấm để đổi người' : 'Thêm người');
+  }
+  function amText(d) { var a = LC.solarToLunar(d.d, d.m, d.y); return a.d + '/' + a.m + (a.leap ? ' nhuận' : '') + ' âm'; }
+  function vnDate(d) { return pad(d.d) + '/' + pad(d.m) + '/' + d.y; }
+  function addMonths(d, n) { var m = d.m - 1 + n, y = d.y + Math.floor(m / 12); m = LC.mod(m, 12) + 1; var day = d.d; while (!LC.validDate(y, m, day)) day--; return { y: y, m: m, d: day }; }
+  function setMode(m) { mode = m; go('ngay', sel, m); }
+  function step(n) {
+    if (mode === 'month') sel = addMonths(sel, n); else sel = LC.addDays(sel.y, sel.m, sel.d, n);
+    if (sel.y < 1900 || sel.y > 2100) sel = today();
+    renderNgay(n);
+  }
 
   // ================= NGÀY =================
-  function renderNgay() {
-    var prof = active(), info = LC.dayInfo(sel.y, sel.m, sel.d, prof), t = today(), isToday = iso(t) === iso(sel), nowH = LC.todayVN().h;
+  function renderNgay(dir) {
+    var month = mode === 'month';
+    $('mDay').setAttribute('aria-pressed', String(!month)); $('mMonth').setAttribute('aria-pressed', String(month));
+    $('monthView').hidden = !month; $('dayView').hidden = month;
+    $('btnPrev').setAttribute('aria-label', month ? 'Tháng trước' : 'Ngày trước'); $('btnNext').setAttribute('aria-label', month ? 'Tháng sau' : 'Ngày sau');
     $('datePick').value = iso(sel);
-    try { history.replaceState(null, '', '#/ngay/' + iso(sel)); } catch (e) { }
+    var dtx = $('dateText'); clear(dtx);
+    if (month) {
+      var l1 = LC.solarToLunar(1, sel.m, sel.y), e = LC.addDays(sel.y, sel.m, 1, 40), le = LC.addDays(e.y, e.m, 1, -1), l2 = LC.solarToLunar(le.d, le.m, le.y);
+      dtx.appendChild(el('b', null, 'Tháng ' + sel.m + '/' + sel.y)); dtx.appendChild(el('small', null, 'tháng ' + l1.m + (l2.m !== l1.m ? '-' + l2.m : '') + ' âm'));
+    } else { dtx.appendChild(el('b', null, vnDate(sel))); dtx.appendChild(el('small', null, amText(sel))); }
+    try { history.replaceState(null, '', hashFor('ngay', sel, mode)); } catch (e) { }
+    var target = month ? $('monthView') : $('dayView');
+    if (dir && !reduced()) { target.classList.remove('slide-l', 'slide-r'); void target.offsetWidth; target.classList.add(dir > 0 ? 'slide-l' : 'slide-r'); }
+    if (month) return renderThang();
+    var prof = active(), info = LC.dayInfo(sel.y, sel.m, sel.d, prof), t = today(), isToday = iso(t) === iso(sel), nowH = LC.todayVN().h;
 
     var bn = $('banner'); clear(bn);
     function banner(ic, title, text, big) { var b = el('div', 'banner' + (big ? ' big' : '')); b.appendChild(icon(ic)); var w = el('div'); w.appendChild(el('strong', null, title)); if (text) w.appendChild(el('span', 'muted', text)); b.appendChild(w); bn.appendChild(b); }
@@ -115,8 +143,17 @@
     var cc = $('canchi'); clear(cc);
     [['Ngày', info.canChi.ngay], ['Tháng', info.canChi.thang], ['Năm', info.canChi.nam]].forEach(function (r) { var d = el('div'); d.appendChild(el('dt', null, r[0])); d.appendChild(el('dd', null, r[1])); cc.appendChild(d); });
 
-    function fill(id, arr, ic, empty) { var ul = $(id); clear(ul); if (!arr.length) { ul.appendChild(el('li', null, empty)); return; } arr.forEach(function (x) { var li = el('li'); li.appendChild(icon(ic)); li.appendChild(document.createTextNode(x)); ul.appendChild(li); }); }
-    fill('listNen', info.nen, 'check', 'Chỉ nên làm việc thường ngày'); fill('listKy', info.ky, 'cross', 'Không có kiêng kỵ đặc biệt');
+    function prio(keys) { return keys.slice().sort(function (a, b) { var ia = LC.VIEC_CHON.indexOf(a), ib = LC.VIEC_CHON.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); }); }
+    function fill(id, btnId, key, keys, ic, empty) {
+      var ul = $(id), bt = $(btnId), LIM = 4; clear(ul);
+      if (!keys.length) { ul.appendChild(el('li', null, empty)); bt.hidden = true; return; }
+      var open = moreOpen[key], list = prio(keys);
+      list.forEach(function (k, i) { var li = el('li'); li.appendChild(icon(ic)); li.appendChild(document.createTextNode(LC.VIEC[k])); if (i >= LIM && !open) li.hidden = true; ul.appendChild(li); });
+      bt.hidden = list.length <= LIM;
+      bt.textContent = open ? 'Thu gọn' : 'Xem thêm ' + (list.length - LIM) + ' mục';
+      bt.setAttribute('aria-expanded', String(open));
+    }
+    fill('listNen', 'moreNen', 'nen', info.nenKeys, 'check', 'Chỉ nên làm việc thường ngày'); fill('listKy', 'moreKy', 'ky', info.kyKeys, 'cross', 'Không có kiêng kỵ đặc biệt');
 
     // tuổi
     if (info.tuoi) {
@@ -184,9 +221,64 @@
     var a = el('div'); a.appendChild(el('div', 'd1', THU_NGAN[x.thuIdx] + ' ' + dm(nd))); a.appendChild(el('div', 'd2', 'Âm ' + x.am.d + '/' + x.am.m + (nd.y !== sel.y ? ' · ' + nd.y : '')));
     var mid = el('div'), m1 = el('div', 'm1'); m1.appendChild(el('span', tier(sc), x.xepLoai)); m1.appendChild(el('span', 'muted', 'Trực ' + x.truc + ' · ' + (x.hoangDao ? 'Hoàng đạo' : 'Hắc đạo'))); mid.appendChild(m1);
     var bar = el('div', 'bar'), f = el('i'); f.style.width = sc + '%'; f.style.background = tierColor(sc); bar.appendChild(f); mid.appendChild(bar);
+    if (extra) mid.appendChild(el('div', 'why', 'Vì: ' + lyDoChon(x, extra).join(', ')));
     bt.appendChild(a); bt.appendChild(mid); bt.appendChild(el('div', 'sc ' + tier(sc), String(sc)));
     bt.addEventListener('click', function () { sel = nd; go('ngay', nd); window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); });
     li.appendChild(bt); return li;
+  }
+
+  function lyDoChon(x, r) {
+    var out = [];
+    if (r.phuHop) out.push('hợp việc này');
+    if (x.trucLoai > 0) out.push('trực ' + x.truc + ' tốt');
+    if (x.tuTot) out.push('sao ' + x.tu + ' tốt');
+    if (x.hoangDao) out.push('Hoàng đạo');
+    x.saoTot.forEach(function (s) { out.push(s.ten); });
+    if (x.tuoi && (x.tuoi.chi.k === 'hop' || x.tuoi.chi.k === 'tamhop')) out.push(x.tuoi.chi.ten.toLowerCase() + ' tuổi');
+    if (x.tuoi && x.tuoi.hanh.k === 'sinh') out.push('ngày sinh mệnh');
+    if (x.saoXau.length) out.push('lưu ý: ' + x.saoXau.map(function (s) { return s.ten; }).join(', '));
+    return out.length ? out : ['không có yếu tố xấu đáng kể'];
+  }
+
+  // ================= LỊCH THÁNG =================
+  function renderThang() {
+    var prof = active(), t = today(), y = sel.y, m = sel.m, first = { y: y, m: m, d: 1 };
+    var startDow = (LC.jdFromDate(1, m, y) + 1) % 7, offset = (startDow + 6) % 7; // thứ Hai đầu tuần
+    var start = LC.addDays(y, m, 1, -offset), g = $('monthGrid'); clear(g);
+    $('monthTitle').textContent = 'Tháng ' + m + '/' + y;
+    var a1 = LC.solarToLunar(1, m, y), last = LC.addDays(y, m, 1, 40); last = LC.addDays(last.y, last.m, 1, -1);
+    var a2 = LC.solarToLunar(last.d, last.m, last.y);
+    $('monthLunar').textContent = 'Âm lịch ' + a1.d + '/' + a1.m + ' đến ' + a2.d + '/' + a2.m + ' năm ' + LC.CAN[LC.yearCanChi(a2.y).can] + ' ' + LC.CHI[LC.yearCanChi(a2.y).chi];
+    var days = [], row;
+    for (var i = 0; i < 42; i++) {
+      if (i % 7 === 0) { row = el('div', 'mrow'); row.setAttribute('role', 'row'); g.appendChild(row); }
+      var d = LC.addDays(start.y, start.m, start.d, i), x = LC.dayInfo(d.y, d.m, d.d, prof), inM = d.m === m;
+      var ev = LC.suKienTrongNgay(data.events, d.y, d.m, d.d), special = x.am.d === 1 || x.am.d === 15;
+      var b = el('button', 'mcell' + (inM ? '' : ' out') + (iso(d) === iso(t) ? ' today' : '') + (iso(d) === iso(sel) ? ' sel' : ''));
+      b.type = 'button'; b.setAttribute('role', 'gridcell');
+      b.style.setProperty('--tc', tierColor(x.diem));
+      b.appendChild(el('span', 'sd', String(d.d)));
+      b.appendChild(el('span', 'ld' + (x.am.d === 1 ? ' l1' : ''), x.am.d === 1 ? x.am.d + '/' + x.am.m : String(x.am.d)));
+      var mk = el('span', 'mks'); if (special) mk.appendChild(el('i', 'mk', '●')); if (ev.length) mk.appendChild(el('i', 'mk ev', '●')); b.appendChild(mk);
+      b.setAttribute('aria-label', THU_NGAN[x.thuIdx] + ' ' + vnDate(d) + ', âm ' + x.am.d + '/' + x.am.m + ', ' + x.xepLoai + ' ' + x.diem + ' điểm' + (ev.length ? ', ' + ev.map(function (e) { return e.ten; }).join(', ') : ''));
+      (function (d) { b.addEventListener('click', function () { sel = d; go('ngay', d, 'day'); }); })(d);
+      row.appendChild(b);
+      if (inM) days.push({ d: d, x: x, ev: ev });
+      if (i === 34 && LC.addDays(start.y, start.m, start.d, 35).m !== m) break; // tháng chỉ cần 5 hàng
+    }
+    // tóm tắt tháng
+    var sum = $('monthSum'); clear(sum); sum.appendChild(el('h3', null, 'Trong tháng ' + m + '/' + y));
+    var kv = el('dl', 'kv stack');
+    function k(a, v) { var dd = el('div'); dd.appendChild(el('dt', null, a)); dd.appendChild(el('dd', null, v)); kv.appendChild(dd); }
+    var best = days.slice().sort(function (p, q) { return q.x.diem - p.x.diem; }).slice(0, 5).sort(function (p, q) { return p.x.jd - q.x.jd; });
+    k('Ngày tốt nhất', best.map(function (o) { return dm(o.d) + ' (' + o.x.diem + ')'; }).join(', '));
+    var xau = days.filter(function (o) { return o.x.tuoi && (o.x.tuoi.biXung || o.x.tuoi.chi.k === 'xung'); });
+    if (prof) k('Xung tuổi ' + prof.ten, xau.map(function (o) { return dm(o.d); }).join(', ') || 'Không có');
+    var mr = days.filter(function (o) { return o.x.am.d === 1 || o.x.am.d === 15; });
+    k('Mùng 1, rằm', mr.map(function (o) { return dm(o.d) + ' (' + o.x.am.d + '/' + o.x.am.m + ' âm)'; }).join(', ') || 'Không có');
+    var evs = []; days.forEach(function (o) { o.ev.forEach(function (e) { evs.push(dm(o.d) + ' ' + e.ten); }); o.x.suKien.filter(function (s) { return s.loai === 'le'; }).forEach(function (s) { evs.push(dm(o.d) + ' ' + s.ten); }); });
+    k('Sự kiện, lễ', evs.join('; ') || 'Không có');
+    sum.appendChild(kv);
   }
 
   // ================= CHỌN NGÀY =================
@@ -195,12 +287,14 @@
     if (!chonInit) {
       var s = $('cViec'); clear(s); var o0 = el('option', null, '-- Chọn việc --'); o0.value = ''; s.appendChild(o0);
       LC.VIEC_CHON.forEach(function (k) { var o = el('option', null, LC.VIEC[k].charAt(0).toUpperCase() + LC.VIEC[k].slice(1)); o.value = k; s.appendChild(o); });
-      $('cTu').value = iso(today()); chonInit = true;
+      $('cTu').value = iso(today()); chonInit = true; chkChon(true);
     }
     var p = active(); $('chonWho').textContent = p ? 'Xét theo tuổi của ' + p.ten + '. Bỏ qua ngày xung tuổi, ngày trực xấu, ngày kỵ việc này.' : 'Chưa có hồ sơ: chỉ xét ngày chung, chưa xét tuổi.';
   }
-  function chkChon() {
+  function chkChon(onlyDate) {
     var ok = true, v = $('cViec').value, d = parseISO($('cTu').value);
+    $('cTuText').textContent = d ? vnDate(d) + ' (' + amText(d) + ')' : '';
+    if (onlyDate === true) return null;
     setErr($('cViec'), 'eViec', LC.VIEC[v] ? '' : 'Hãy chọn việc cần làm.'); if (!LC.VIEC[v]) ok = false;
     var msg = !$('cTu').value ? 'Hãy chọn ngày bắt đầu.' : !d ? 'Ngày không hợp lệ.' : (d.y < 1900 || d.y > 2100) ? 'Năm phải từ 1900 đến 2100.' : '';
     setErr($('cTu'), 'eTu', msg); if (msg) ok = false;
@@ -229,8 +323,13 @@
     var r; try { r = LS.lapLaSo(p); } catch (e) { b.appendChild(el('p', 'card', e.message)); return; }
     var hs = r.hoSo, grid = el('div', 'laso'); grid.setAttribute('role', 'grid'); grid.setAttribute('aria-label', 'Lá số 12 cung');
     r.cung.forEach(function (c) {
-      var pos = GRID[c.chi], cell = el('div', 'cung' + (c.ten === 'Mệnh' ? ' menh' : '') + (c.tieuHan ? ' th' : ''));
-      cell.style.gridRow = pos[0]; cell.style.gridColumn = pos[1]; cell.setAttribute('role', 'gridcell');
+      var pos = GRID[c.chi], cell = el('div', 'cung tap' + (c.ten === 'Mệnh' ? ' menh' : '') + (c.tieuHan ? ' th' : ''));
+      cell.style.gridRow = pos[0]; cell.style.gridColumn = pos[1]; cell.setAttribute('role', 'button'); cell.tabIndex = 0;
+      cell.setAttribute('aria-label', 'Cung ' + c.ten + ', ' + c.can + ' ' + c.chiTen + ', ' + (c.sao.map(function (s) { return s.ten; }).join(', ') || 'không có sao') + '. Bấm để xem chi tiết');
+      (function (c) {
+        cell.addEventListener('click', function () { openCung(c, r); });
+        cell.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCung(c, r); } });
+      })(c);
       var hd = el('div', 'c-hd'); hd.appendChild(el('b', null, c.ten + (c.laThan ? ' · Thân' : ''))); hd.appendChild(el('span', null, c.can + ' ' + c.chiTen)); cell.appendChild(hd);
       var ul = el('ul'); c.sao.forEach(function (s) { var li = el('li', s.loai, s.ten + (s.hoa ? ' (' + s.hoa.replace('Hóa ', '') + ')' : '')); ul.appendChild(li); }); cell.appendChild(ul);
       cell.appendChild(el('div', 'c-ft', c.daiVan[0] + '-' + c.daiVan[1] + (c.tieuHan ? ' · TH' : ''))); grid.appendChild(cell);
@@ -239,7 +338,7 @@
     [hs.ten, 'Âm lịch ' + hs.amLich.d + '/' + hs.amLich.m + (hs.amLich.leap ? ' nhuận' : '') + ' ' + hs.tuoi, 'Giờ ' + LC.CHI[hs.gio] + ' · ' + r.amDuong, 'Mệnh ' + hs.napAm.ten, r.cuc].forEach(function (t, i) { mid.appendChild(el(i ? 'p' : 'b', null, t)); });
     grid.appendChild(mid);
     var card = el('section', 'card'); card.appendChild(el('h3', null, 'Lá số ' + hs.ten)); card.appendChild(grid);
-    card.appendChild(el('p', 'muted small', 'Số dưới mỗi cung là đại vận (tuổi). TH = tiểu hạn năm ' + r.namXem + '. Viền vàng là cung Mệnh.')); b.appendChild(card);
+    card.appendChild(el('p', 'muted small', 'Chạm vào một cung để xem chi tiết. Số dưới mỗi cung là đại vận (tuổi). TH = tiểu hạn năm ' + r.namXem + '. Viền vàng là cung Mệnh.')); b.appendChild(card);
 
     var tom = el('section', 'card'); tom.appendChild(el('h3', null, 'Tóm tắt'));
     var kv = el('dl', 'kv');
@@ -253,6 +352,46 @@
     var ul2 = el('ul', 'list'); r.cung.forEach(function (c) { var li = el('li'); li.appendChild(el('b', null, c.ten + ' (' + c.can + ' ' + c.chiTen + ')' + (c.laThan ? ' · Thân' : ''))); li.appendChild(el('span', 'muted', c.sao.map(function (s) { return s.ten + (s.hoa ? ' ' + s.hoa : ''); }).join(', ') || 'Không có sao chính')); ul2.appendChild(li); });
     ds.appendChild(ul2); b.appendChild(ds);
     b.appendChild(el('p', 'foot muted', 'Lá số cơ bản: 14 chính tinh, phụ tinh chính, tứ hóa, đại vận, tiểu hạn. Chưa xét miếu vượng hãm và các sao nhỏ; luận giải chi tiết nên tham khảo thêm sách hoặc người có chuyên môn.'));
+  }
+
+  var CUNG_Y = {
+    'Mệnh': 'bản thân, tính cách, năng lực', 'Phụ Mẫu': 'cha mẹ, cấp trên, giấy tờ', 'Phúc Đức': 'phúc phần, dòng họ, đời sống tinh thần',
+    'Điền Trạch': 'nhà cửa, đất đai, tài sản cố định', 'Quan Lộc': 'công việc, sự nghiệp', 'Nô Bộc': 'bạn bè, đồng nghiệp, cấp dưới',
+    'Thiên Di': 'đi xa, giao tiếp xã hội, môi trường bên ngoài', 'Tật Ách': 'sức khỏe, tai họa', 'Tài Bạch': 'tiền bạc, cách kiếm và giữ tiền',
+    'Tử Tức': 'con cái', 'Phu Thê': 'vợ chồng, hôn nhân', 'Huynh Đệ': 'anh chị em'
+  };
+  var PHU_Y = {
+    'Lộc Tồn': 'tài lộc, giữ của', 'Kình Dương': 'sát tinh: cương cường, dễ va chạm', 'Đà La': 'sát tinh: trì trệ, dây dưa',
+    'Văn Xương': 'học hành, văn chương', 'Văn Khúc': 'tài năng, ăn nói', 'Tả Phù': 'được giúp đỡ', 'Hữu Bật': 'được giúp đỡ',
+    'Thiên Khôi': 'quý nhân (dương)', 'Thiên Việt': 'quý nhân (âm)', 'Địa Không': 'sát tinh: hao tán, bất ngờ', 'Địa Kiếp': 'sát tinh: hao tán, trắc trở'
+  };
+  var HOA_Y = { 'Hóa Lộc': 'thêm tài lộc', 'Hóa Quyền': 'thêm quyền lực', 'Hóa Khoa': 'thêm danh tiếng, học vấn', 'Hóa Kỵ': 'gặp trở ngại, thị phi' };
+  function openCung(c, r) {
+    $('dlgCungTitle').textContent = 'Cung ' + c.ten + ' (' + c.can + ' ' + c.chiTen + ')';
+    var b = $('dlgCungBody'); clear(b);
+    b.appendChild(el('p', 'muted', 'Chủ về ' + CUNG_Y[c.ten] + '.'));
+    var kv = el('dl', 'kv');
+    function k(a, v) { var d = el('div'); d.appendChild(el('dt', null, a)); d.appendChild(el('dd', null, v)); kv.appendChild(d); }
+    k('Đại vận', c.daiVan[0] + ' đến ' + c.daiVan[1] + ' tuổi' + (r.daiVanHienTai && r.daiVanHienTai.cung === c.ten ? ' (đang đi)' : ''));
+    if (c.laThan) k('Thân cư', 'Có');
+    if (c.tieuHan) k('Tiểu hạn', 'Năm ' + r.namXem);
+    b.appendChild(kv);
+    var groups = [['Chính tinh', 'chinh'], ['Cát tinh', 'cat'], ['Sát tinh', 'sat']];
+    var any = false;
+    groups.forEach(function (gp) {
+      var list = c.sao.filter(function (s) { return s.loai === gp[1]; }); if (!list.length) return; any = true;
+      b.appendChild(el('p', 'sub ' + (gp[1] === 'sat' ? 't-bad' : gp[1] === 'cat' ? 't-good' : ''), gp[0]));
+      var ul = el('ul', 'stars');
+      list.forEach(function (s) { var li = el('li'); li.appendChild(el('b', null, s.ten + (s.hoa ? ' (' + s.hoa + ')' : ''))); li.appendChild(document.createTextNode(': ' + (LS.CHINH_TINH_Y[s.ten] || PHU_Y[s.ten] || '') + (s.hoa ? '; ' + HOA_Y[s.hoa] : ''))); ul.appendChild(li); });
+      b.appendChild(ul);
+    });
+    if (!any) b.appendChild(el('p', 'note', 'Cung không có sao chính, xem thêm cung xung chiếu (đối diện) để luận.'));
+    openDlg('dlgCung');
+  }
+
+  // ================= TOAST cập nhật =================
+  function showToast(text, btnText, fn) {
+    $('toastText').textContent = text; var bt = $('toastBtn'); bt.textContent = btnText; bt.onclick = fn; $('toast').hidden = false;
   }
 
   // ================= SỰ KIỆN =================
@@ -307,7 +446,7 @@
   function chkPBirth() {
     var f = $('pBirth'), d = parseISO(f.value), t = today(), m = !f.value ? 'Hãy chọn ngày sinh.' : !d ? 'Ngày sinh không hợp lệ.' : d.y < 1900 ? 'Năm sinh phải từ 1900 trở đi.' : jdOf(d) > jdOf(t) ? 'Ngày sinh không được ở tương lai.' : '';
     setErr(f, 'ePBirth', m);
-    if (!m) { var a = LC.solarToLunar(d.d, d.m, d.y), yc = LC.yearCanChi(a.y); $('pBirthAm').textContent = 'Âm lịch: ' + a.d + '/' + a.m + (a.leap ? ' nhuận' : '') + '/' + a.y + ' (' + LC.CAN[yc.can] + ' ' + LC.CHI[yc.chi] + ')'; } else $('pBirthAm').textContent = '';
+    if (!m) { var a = LC.solarToLunar(d.d, d.m, d.y), yc = LC.yearCanChi(a.y); $('pBirthAm').textContent = vnDate(d) + ' · Âm lịch: ' + a.d + '/' + a.m + (a.leap ? ' nhuận' : '') + '/' + a.y + ' (' + LC.CAN[yc.can] + ' ' + LC.CHI[yc.chi] + ')'; } else $('pBirthAm').textContent = '';
     return m ? null : d;
   }
   function chkPGio() { var v = parseInt($('pGio').value, 10), ok = Number.isInteger(v) && v >= -1 && v <= 11; setErr($('pGio'), 'ePGio', ok ? '' : 'Giờ sinh không hợp lệ.'); return ok ? v : null; }
@@ -393,10 +532,26 @@
   // ================= khởi tạo =================
   function init() {
     load(); buildGio();
-    $('btnPrev').addEventListener('click', function () { sel = LC.addDays(sel.y, sel.m, sel.d, -1); renderNgay(); });
-    $('btnNext').addEventListener('click', function () { sel = LC.addDays(sel.y, sel.m, sel.d, 1); renderNgay(); });
+    $('btnPrev').addEventListener('click', function () { step(-1); });
+    $('btnNext').addEventListener('click', function () { step(1); });
     $('btnToday').addEventListener('click', function () { sel = today(); renderNgay(); });
+    $('mDay').addEventListener('click', function () { setMode('day'); });
+    $('mMonth').addEventListener('click', function () { setMode('month'); });
     $('datePick').addEventListener('change', function () { var d = parseISO(this.value); if (d && d.y >= 1900 && d.y <= 2100) { sel = d; renderNgay(); } else this.value = iso(sel); });
+    $('datePick').addEventListener('click', function () { try { if (this.showPicker) this.showPicker(); } catch (e) { } });
+    ['moreNen', 'moreKy'].forEach(function (id) { $(id).addEventListener('click', function () { var k = id === 'moreNen' ? 'nen' : 'ky'; moreOpen[k] = !moreOpen[k]; renderNgay(); }); });
+    // Vuốt trái/phải để đổi ngày (hoặc tháng)
+    var sx = 0, sy = 0, st = 0, tracking = false;
+    $('v-ngay').addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1 || e.target.closest('input,select,textarea,dialog')) { tracking = false; return; }
+      tracking = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+    }, { passive: true });
+    $('v-ngay').addEventListener('touchend', function (e) {
+      if (!tracking) return; tracking = false;
+      var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) > 60 && Math.abs(dy) < Math.abs(dx) * 0.6 && Date.now() - st < 800) step(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    $('appVer').textContent = (window.APP_VERSION || '?') + ' (' + (window.APP_DATE || '') + ')';
     $('btnWho').addEventListener('click', function () { go('hoso'); });
     document.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', function () { go(b.getAttribute('data-go')); }); });
     document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { closeDlg(b.closest('dialog').id); }); });
@@ -412,7 +567,17 @@
     window.addEventListener('hashchange', applyRoute);
     applyRoute();
     setInterval(function () { if (route === 'ngay' && iso(today()) === iso(sel)) renderNgay(); }, 5 * 60 * 1000);
-    if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function () { });
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      var hadCtrl = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (hadCtrl) showToast('Đã có phiên bản mới', 'Tải lại', function () { location.reload(); });
+        hadCtrl = true;
+      });
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update().catch(function () { }); });
+        setInterval(function () { reg.update().catch(function () { }); }, 30 * 60 * 1000);
+      }).catch(function () { });
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

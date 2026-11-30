@@ -26,15 +26,33 @@
 <main id="main" tabindex="-1">
   <!-- ============ HÔM NAY ============ -->
   <section id="v-ngay" class="view" aria-label="Xem ngày">
+    <div class="mode-seg" role="group" aria-label="Kiểu xem">
+      <button type="button" id="mDay" aria-pressed="true">Theo ngày</button>
+      <button type="button" id="mMonth" aria-pressed="false">Lịch tháng</button>
+    </div>
     <nav class="datebar" aria-label="Chọn ngày">
-      <button id="btnPrev" class="icon-btn" type="button" aria-label="Ngày trước"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button id="btnPrev" class="icon-btn" type="button" aria-label="Lùi"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
       <div class="datebar-mid">
-        <label for="datePick" class="vh">Chọn ngày dương lịch</label>
-        <input id="datePick" type="date" min="1900-01-01" max="2100-12-31">
-        <button id="btnToday" class="chip-btn" type="button">Hôm nay</button>
+        <div class="date-btn">
+          <span id="dateText"></span>
+          <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          <input id="datePick" type="date" min="1900-01-01" max="2100-12-31" aria-label="Chọn ngày dương lịch">
+        </div>
+        <button id="btnToday" class="chip-btn" type="button" aria-label="Về hôm nay"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span>Hôm nay</span></button>
       </div>
-      <button id="btnNext" class="icon-btn" type="button" aria-label="Ngày sau"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button id="btnNext" class="icon-btn" type="button" aria-label="Tiến"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     </nav>
+    <section id="monthView" aria-label="Lịch tháng" hidden>
+      <div class="card month-card">
+        <div class="month-head"><h3 id="monthTitle"></h3><span id="monthLunar" class="muted small"></span></div>
+        <div class="wd" aria-hidden="true"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
+        <div id="monthGrid" class="mgrid" role="grid" aria-labelledby="monthTitle"></div>
+        <p class="legend muted"><span class="dot" style="background:#34d399"></span> Tốt <span class="dot" style="background:#fbbf24"></span> Bình thường <span class="dot" style="background:#f87171"></span> Xấu <span class="mk">●</span> Mùng 1/Rằm <span class="mk ev">●</span> Sự kiện</p>
+      </div>
+      <div class="card" id="monthSum"></div>
+    </section>
+    <div id="dayView">
+    <div class="col col-a">
     <div id="banner" class="banner-wrap" aria-live="polite"></div>
 
     <section class="card hero" aria-labelledby="heroTitle">
@@ -53,8 +71,8 @@
     </section>
 
     <section class="grid2" aria-label="Nên và không nên">
-      <article class="card good"><h3><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Nên làm</h3><ul id="listNen" class="tags"></ul></article>
-      <article class="card bad"><h3><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg> Nên tránh</h3><ul id="listKy" class="tags"></ul></article>
+      <article class="card good"><h3><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Nên làm</h3><ul id="listNen" class="tags"></ul><button type="button" class="more-btn" id="moreNen" hidden aria-controls="listNen"></button></article>
+      <article class="card bad"><h3><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg> Nên tránh</h3><ul id="listKy" class="tags"></ul><button type="button" class="more-btn" id="moreKy" hidden aria-controls="listKy"></button></article>
     </section>
 
     <section id="cardTuoi" class="card" aria-labelledby="tTuoi" hidden>
@@ -67,6 +85,10 @@
       <button type="button" class="btn primary" data-go="hoso">Thêm người</button>
     </section>
 
+    <details class="card" id="detNam"><summary>Vận năm và tháng</summary><div id="vanBody"></div></details>
+    <details class="card"><summary>Chi tiết ngày và cách tính điểm</summary><dl id="detail" class="kv"></dl></details>
+    </div>
+    <div class="col col-b">
     <section class="card" aria-labelledby="tGio">
       <h3 id="tGio"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Giờ hoàng đạo</h3>
       <ul id="gioGrid" class="gio"></ul>
@@ -83,8 +105,8 @@
       <ul id="week" class="week"></ul>
     </section>
 
-    <details class="card" id="detNam"><summary>Vận năm và tháng</summary><div id="vanBody"></div></details>
-    <details class="card"><summary>Chi tiết ngày và cách tính điểm</summary><dl id="detail" class="kv"></dl></details>
+    </div>
+    </div>
   </section>
 
   <!-- ============ CHỌN NGÀY ============ -->
@@ -93,7 +115,7 @@
       <h3>Tìm ngày tốt cho việc</h3>
       <div class="field"><label for="cViec">Việc cần làm</label><select id="cViec" required aria-describedby="eViec"></select><p id="eViec" class="err" role="alert"></p></div>
       <div class="row2">
-        <div class="field"><label for="cTu">Từ ngày</label><input id="cTu" type="date" min="1900-01-01" max="2100-12-31" required aria-describedby="eTu"><p id="eTu" class="err" role="alert"></p></div>
+        <div class="field"><label for="cTu">Từ ngày</label><input id="cTu" type="date" min="1900-01-01" max="2100-12-31" required aria-describedby="eTu cTuText"><p id="eTu" class="err" role="alert"></p><p id="cTuText" class="muted small"></p></div>
         <div class="field"><label for="cSo">Trong vòng</label><select id="cSo"><option value="30">30 ngày</option><option value="60" selected>60 ngày</option><option value="90">90 ngày</option><option value="180">180 ngày</option><option value="365">1 năm</option></select></div>
       </div>
       <p class="muted small" id="chonWho"></p>
@@ -139,6 +161,7 @@
       </div>
       <p id="ioMsg" class="small" role="status"></p>
     </section>
+    <p class="foot muted">Phiên bản <b id="appVer"></b> · <a href="https://github.com/lexkhero/TuViHangNgay/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Nhật ký thay đổi</a></p>
     <p class="foot muted">Nội dung dựa trên lịch âm, can chi, trực, nhị thập bát tú, Ngọc Hạp Chính Tông và quan niệm dân gian, chỉ để tham khảo. Các trường phái có thể khác nhau.</p>
   </section>
 </main>
@@ -191,6 +214,18 @@
   </form>
 </dialog>
 
+<!-- Chi tiết cung lá số -->
+<dialog id="dlgCung" aria-labelledby="dlgCungTitle">
+  <div class="dlg-body">
+    <h2 id="dlgCungTitle"></h2>
+    <div id="dlgCungBody"></div>
+    <div class="row-end"><button type="button" class="btn primary" data-close>Đóng</button></div>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden><span id="toastText"></span><button type="button" class="btn primary sm" id="toastBtn"></button></div>
+
+<script src="version.js"></script>
 <script src="lich-core.js"></script>
 <script src="laso.js"></script>
 <script src="app.js"></script>

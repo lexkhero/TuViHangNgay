@@ -1,0 +1,24 @@
+# Nhật ký thay đổi
+
+Số phiên bản nằm trong `version.js`. Mỗi lần cập nhật: tăng số phiên bản, ghi vào file này, rồi đẩy lên GitHub. Điện thoại sẽ hiện thông báo "Đã có phiên bản mới".
+
+## 2.1.0 (30/11/2026)
+- Lịch tháng: lưới tháng có ngày âm, tô màu tốt/xấu theo tuổi, đánh dấu mùng 1, rằm, sự kiện riêng; tóm tắt ngày tốt nhất, ngày xung tuổi, lễ trong tháng.
+- Vuốt trái/phải để đổi ngày (hoặc tháng) trên điện thoại.
+- Nên làm / nên tránh: xếp theo mức quan trọng, hiện 4 mục đầu, có nút "Xem thêm".
+- Lá số: chạm vào cung để xem ý nghĩa cung, chính tinh, phụ tinh, tứ hóa, đại vận.
+- Chọn ngày: ghi lý do mỗi ngày được chọn.
+- Ô chọn ngày luôn hiển thị dạng dd/mm/yyyy kèm ngày âm (không phụ thuộc ngôn ngữ trình duyệt).
+- Hiển thị phiên bản ở tab Hồ sơ, thông báo khi có phiên bản mới.
+- Responsive: desktop chia 2 cột, điện thoại xoay ngang thu gọn thanh tab, màn 320px gọn hơn, tên dài trên nút người dùng hiện tên ngắn.
+- File .bat dùng xuống dòng CRLF, thêm .gitattributes.
+
+## 2.0.0 (29/11/2026)
+- Sao tốt/xấu theo Ngọc Hạp Chính Tông, ngày kỵ (Sát Chủ, Thọ Tử, Dương Công, Tứ Ly, Tứ Tuyệt), hướng Hỷ thần/Tài thần, tuổi xung ngày, Bành Tổ bách kỵ.
+- Điểm chung và điểm theo tuổi có giải thích; xét thêm thiên can.
+- Hồ sơ nhiều người: giới tính, sao chiếu mệnh, Kim Lâu, Hoang ốc, Tam Tai, Thái Tuế, cung mệnh và hướng tốt.
+- Lá số tử vi cơ bản; chọn ngày tốt theo việc; ngày giỗ/kỷ niệm; sao lưu dữ liệu.
+- Telegram: nhắc trước mùng 1, rằm, ngày giỗ; vận tháng, vận năm; chống gửi trùng, gửi bù.
+
+## 1.0.0 (29/11/2026)
+- Bản đầu: âm lịch, can chi, trực, nhị thập bát tú, giờ hoàng đạo, đối chiếu tuổi, gửi Telegram.

@@ -120,5 +120,5 @@
       tuHoa: TU_HOA[canNam].map(function (t, k) { return HOA_TEN[k] + ': ' + t; })
     };
   }
-  return { lapLaSo: lapLaSo, CUNG: CUNG };
+  return { lapLaSo: lapLaSo, CUNG: CUNG, CHINH_TINH_Y: CHINH_TINH_Y };
 });

@@ -1,5 +1,7 @@
 # Tử vi hằng ngày (TuViHangNgay)
 
+Phiên bản hiện tại: xem `version.js` và `CHANGELOG.md`.
+
 PWA xem ngày theo lịch âm, can chi, trực, nhị thập bát tú, sao ngày (Ngọc Hạp Chính Tông), giờ hoàng đạo, đối chiếu tuổi; vận năm (sao chiếu mệnh, Kim Lâu, Hoang ốc, Tam Tai, Thái Tuế); lá số tử vi cơ bản; chọn ngày tốt theo việc; ngày giỗ/kỷ niệm. Kèm script gửi bản tin hằng ngày qua bot Telegram. Mọi phép tính chạy trên máy, không cần máy chủ.
 
 ## Cấu trúc
