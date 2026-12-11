@@ -90,10 +90,23 @@
     var r = TITLES[parts[0]] ? parts[0] : 'ngay';
     return { r: r, d: r === 'ngay' ? parseISO(parts[1]) : null, m: 'day' };
   }
+  // Nhớ ngày và chế độ đang xem trong cùng một ngày, để mở lại app (hoặc tab được tải lại) không nhảy về hôm nay
+  var LAST_KEY = 'tuvi.last';
+  function saveLast() { try { localStorage.setItem(LAST_KEY, JSON.stringify({ d: iso(sel), m: mode, day: iso(today()) })); } catch (e) { } }
+  function restoreLast() {
+    try {
+      var o = JSON.parse(localStorage.getItem(LAST_KEY) || 'null');
+      if (o && o.day === iso(today()) && parseISO(o.d)) return { d: parseISO(o.d), m: o.m === 'month' ? 'month' : 'day' };
+    } catch (e) { }
+    return null;
+  }
   function hashFor(r, d, m) { return r === 'ngay' ? '#/' + (m === 'month' ? 'thang' : 'ngay') + (d ? '/' + iso(d) : '') : '#/' + r; }
   function go(r, d, m) { var h = hashFor(r, d, m || 'day'); if (location.hash !== h) location.hash = h; else applyRoute(); }
   function applyRoute() {
-    var pr = parseRoute(); route = pr.r; if (pr.d) sel = pr.d; if (!sel) sel = today(); if (route === 'ngay') mode = pr.m;
+    var pr = parseRoute(); route = pr.r; if (pr.d) sel = pr.d;
+    var restored = null;
+    if (!sel) { restored = route === 'ngay' && !pr.d ? restoreLast() : null; sel = restored ? restored.d : today(); }
+    if (route === 'ngay') mode = restored ? restored.m : pr.m;
     Object.keys(TITLES).forEach(function (k) { $('v-' + k).hidden = k !== route; });
     document.querySelectorAll('.tabbar a').forEach(function (a) { var on = a.getAttribute('data-tab') === route; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $('pageTitle').textContent = TITLES[route];
@@ -128,6 +141,7 @@
       dtx.appendChild(el('b', null, 'Tháng ' + sel.m + '/' + sel.y)); dtx.appendChild(el('small', null, 'tháng ' + l1.m + (l2.m !== l1.m ? '-' + l2.m : '') + ' âm'));
     } else { dtx.appendChild(el('b', null, vnDate(sel))); dtx.appendChild(el('small', null, amText(sel))); }
     try { history.replaceState(null, '', hashFor('ngay', sel, mode)); } catch (e) { }
+    saveLast();
     var target = month ? $('monthView') : $('dayView');
     if (dir && !reduced()) { target.classList.remove('slide-l', 'slide-r'); void target.offsetWidth; target.classList.add(dir > 0 ? 'slide-l' : 'slide-r'); }
     if (month) return renderThang();

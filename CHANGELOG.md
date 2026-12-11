@@ -2,6 +2,9 @@
 
 Số phiên bản nằm trong `version.js`. Mỗi lần cập nhật: tăng số phiên bản, ghi vào file này, rồi đẩy lên GitHub. Điện thoại sẽ hiện thông báo "Đã có phiên bản mới".
 
+## 2.4.1 (11/12/2026)
+- Sửa: khi quay lại tab hoặc app được tải lại, app không còn tự nhảy về hôm nay. Ngày và chế độ (ngày/tháng) đang xem được nhớ trong cùng một ngày; sang ngày mới app mở ở hôm nay.
+
 ## 2.4.0 (30/11/2026)
 - Tab Ngày: thêm "Các mặt cuộc sống" (Công việc, Tiền bạc, Gia đình, Sức khỏe, Nhà cửa, Đi lại) xem theo Ngày, Tháng hoặc Năm của ngày đang chọn; mỗi mặt có mức, lời nhận định, nên/tránh và lý do.
 - Tab Ngày: tách "Vận tháng" (đứng trước) và "Vận năm". Vận tháng có nhận định, trọng tâm tháng theo lá số, ngày tốt nhất, ngày xung tuổi, ngày đặc biệt. Vận năm có trọng tâm năm, giai đoạn 10 năm, tứ hóa của năm, nên/tránh.
