@@ -18,9 +18,9 @@
   --shadow: 0 1px 0 var(--glass) inset, 0 8px 24px rgba(0,0,0,.28);
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --safe-b: env(safe-area-inset-bottom, 0px);
-  --glass: var(--glass);
-  --glass-hi: var(--glass);
-  --tabbar: var(--tabbar);
+  --glass: rgba(255,255,255,.04);
+  --glass-hi: rgba(255,255,255,.08);
+  --tabbar: rgba(11,16,32,.96);
   --grad: #1a2150;
   --star: #60a5fa;
   --hd: #22c55e;

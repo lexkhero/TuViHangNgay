@@ -1,18 +1,14 @@
-// Cache giao diện để mở được khi mất mạng. Tên cache theo phiên bản trong version.js.
+// Mở app ngay từ bản đã lưu (nhanh, chạy được khi mất mạng). Tên cache theo phiên bản trong version.js:
+// có bản mới thì tải trọn bộ file mới vào cache riêng, app hiện thông báo "Tải lại", không trộn file cũ với file mới.
 importScripts('version.js');
 const CACHE = 'tuvi-' + self.APP_VERSION;
-const SHELL = ['./', 'index.html', 'styles.css', 'version.js', 'app.js', 'lich-core.js', 'laso.js', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
+const SHELL = ['./', 'index.html', 'styles.css', 'fx/fx.css', 'fx/fx.js', 'version.js', 'app.js', 'lich-core.js', 'laso.js', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
-  self.clients.claim();
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('tuvi-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  // Mạng trước, lỗi mạng mới dùng cache -> luôn nhận bản mới khi có mạng
-  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => {
-    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
-    return r;
-  }).catch(() => caches.match(e.request).then(r => r || caches.match('index.html'))));
+  e.respondWith(caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: true })).then(r => r || fetch(e.request).catch(() => e.request.mode === 'navigate' ? caches.match('index.html') : Response.error())));
 });

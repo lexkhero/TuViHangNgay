@@ -2,6 +2,20 @@
 
 Số phiên bản nằm trong `version.js`. Mỗi lần cập nhật: tăng số phiên bản, ghi vào file này, rồi đẩy lên GitHub. Điện thoại sẽ hiện thông báo "Đã có phiên bản mới".
 
+## 3.0.0 (26/12/2026)
+- Giao diện mới "La bàn thiên văn": vòng 12 con giáp xoay để chi của ngày nằm ở đỉnh, đĩa giữa vẽ pha trăng theo ngày âm, điểm ngày chạy số.
+- Nền trời sao và cực quang đổi màu theo điểm của ngày.
+- Vuốt đổi ngày: trang trượt theo ngón tay, vuốt chưa đủ thì bật lại.
+- Chuyển cảnh: ô lịch phóng thành trang ngày, đổi tab trượt theo hướng, đổi sáng/tối loang tròn từ điểm bấm.
+- Hàng 6 mặt cuộc sống ngay dưới điểm ngày; biểu đồ lục giác biến hình khi đổi Ngày, Tháng, Năm.
+- Hồ sơ: thêm giao diện "Theo máy" và mức hiệu ứng Đầy đủ / Nhẹ.
+- Mở app ngay từ bản đã lưu, không chờ mạng; có bản mới thì báo "Tải lại".
+- Nút bấm có biểu tượng; ô nhập sai rung nhẹ và báo lỗi tại ô.
+- Sửa: ở giao diện tối, nền thanh tab và nền mờ của các ô không hiển thị (lỗi từ 2.3.0).
+
+## 2.4.2 (26/12/2026)
+- Sửa đúng yêu cầu: quay lại tab sau 10 phút, hoặc đã sang ngày mới, thì app tự về ngày hiện tại. Bản 2.4.1 làm ngược (giữ ngày cũ).
+
 ## 2.4.1 (11/12/2026)
 - Sửa: khi quay lại tab hoặc app được tải lại, app không còn tự nhảy về hôm nay. Ngày và chế độ (ngày/tháng) đang xem được nhớ trong cùng một ngày; sang ngày mới app mở ở hôm nay.
 
