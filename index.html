@@ -3,19 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#070a18">
 <meta name="color-scheme" content="dark light">
 <title>Tử vi hằng ngày</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/v3-apple-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/v3-192.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/v3-splash-1125x2436.png">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tử vi">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="fx/fx.css">
-<script>/* đặt giao diện trước khi vẽ để không chớp màu */(function(){var t=null,f=null;try{t=localStorage.getItem("tuvi.theme");f=localStorage.getItem("tuvi.fx")}catch(e){}if(t==="auto")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";var r=document.documentElement;r.setAttribute("data-theme",t==="light"?"light":"dark");r.setAttribute("data-fx",f==="nhe"?"nhe":"day")})()</script>
+<script>/* đặt giao diện trước khi vẽ để không chớp màu */(function(){var t=null,f=null,r=document.documentElement;try{t=localStorage.getItem("tuvi.theme");f=localStorage.getItem("tuvi.fx")}catch(e){}if(t==="auto")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";r.setAttribute("data-theme",t==="light"?"light":"dark");if(t==="oled")r.setAttribute("data-oled","");r.setAttribute("data-fx",f==="nhe"?"nhe":"day");if(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)r.setAttribute("data-app","")})()</script>
 </head>
 <body>
-<div class="sky" aria-hidden="true"><i class="aur"></i><i class="aur b"></i><canvas id="sky"></canvas></div>
+<div class="sky" aria-hidden="true"><canvas id="sky"></canvas></div>
 <a class="skip" href="#main">Bỏ qua đến nội dung</a>
 
 <header class="top">
@@ -50,7 +54,7 @@
         <div class="month-head"><h3 id="monthTitle"></h3><span id="monthLunar" class="muted small"></span></div>
         <div class="wd" aria-hidden="true"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
         <div id="monthGrid" class="mgrid" role="grid" aria-labelledby="monthTitle"></div>
-        <p class="legend muted"><span class="sq" style="background:#34d399"></span> Tốt <span class="sq" style="background:#fbbf24"></span> Bình thường <span class="sq" style="background:#f87171"></span> Xấu <span class="mk sp"></span> Mùng 1/Rằm <span class="mk ev">★</span> Giỗ, sự kiện <span class="hdot hd"></span> Hoàng đạo <span class="hdot hac"></span> Hắc đạo</p>
+        <p class="legend muted"><span class="cg"><span class="sq" style="background:#34d399"></span> Tốt</span> <span class="cg"><span class="sq" style="background:#fbbf24"></span> Bình thường</span> <span class="cg"><span class="sq" style="background:#f87171"></span> Xấu</span> <span class="cg"><span class="mk sp"></span> Mùng 1/Rằm</span> <span class="cg"><span class="mk ev">★</span> Giỗ, sự kiện</span> <span class="cg"><span class="hdot hd"></span> Hoàng đạo</span> <span class="cg"><span class="hdot hac"></span> Hắc đạo</span></p>
       </div>
       <div class="card" id="monthSum"></div>
     </section>
@@ -59,24 +63,26 @@
     <div id="banner" class="banner-wrap" aria-live="polite"></div>
 
     <section class="card hero" aria-labelledby="heroTitle">
-      <div class="dial"><svg id="ring" class="ring" viewBox="0 0 300 300" role="img" aria-label="Điểm ngày">
-        <path class="dial-tro f" d="M133 6h34a6 6 0 0 1 6 6v17a6 6 0 0 1-6 6h-11l-6 6-6-6h-11a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z"/>
-        <g id="dialChi"></g><g id="dialTick"></g>
-        <circle class="dial-quet" cx="150" cy="150" r="98" pathLength="100" stroke-dasharray="9 91"/>
-        <circle class="ring-quang" cx="150" cy="150" r="82"/>
-        <circle class="ring-bg" cx="150" cy="150" r="82"/>
-        <circle id="ringFg" class="ring-fg" cx="150" cy="150" r="82" pathLength="326.73" transform="rotate(-90 150 150)"/>
-        <circle class="trang-toi" cx="150" cy="150" r="56"/><path id="dialMoon"/>
-        <text id="ringNum" x="150" y="166" text-anchor="middle" class="ring-num">0</text>
-        <text x="150" y="187" text-anchor="middle" class="ring-sub">điểm ngày</text>
-      </svg></div>
+      <div class="dial-khung"><div id="ring" class="dial" role="img" aria-label="Điểm ngày">
+        <svg id="dialTick" class="lop tick" viewBox="0 0 300 300" aria-hidden="true"></svg>
+        <svg class="lop quet" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="98"/></svg>
+        <svg class="lop vong" viewBox="0 0 300 300" aria-hidden="true">
+          <path class="dial-tro" d="M133 6h34a6 6 0 0 1 6 6v17a6 6 0 0 1-6 6h-11l-6 6-6-6h-11a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z"/>
+          <circle class="ring-quang" cx="150" cy="150" r="82"/>
+          <circle class="ring-bg" cx="150" cy="150" r="82"/>
+          <circle id="ringFg" class="ring-fg" cx="150" cy="150" r="82" transform="rotate(-90 150 150)"/>
+        </svg>
+        <svg id="dialChi" class="lop chi" viewBox="0 0 300 300" aria-hidden="true"></svg>
+        <svg class="lop trang" viewBox="0 0 300 300" aria-hidden="true"><circle class="trang-toi" cx="150" cy="150" r="56"/><path id="dialMoon"/></svg>
+        <div class="diem"><b id="ringNum">0</b><span>điểm ngày</span></div>
+      </div></div>
       <div class="hero-text">
         <p id="heroSolar" class="muted"></p>
         <h2 id="heroTitle" class="lunar"></h2>
         <p id="heroRank" class="rank"></p>
-        <p id="heroAdvice" class="advice"></p>
       </div>
       <div id="matStrip" class="strip" role="group" aria-label="Tóm tắt 6 mặt cuộc sống trong ngày"></div>
+      <p id="heroAdvice" class="advice"></p>
       <dl class="cc" id="canchi"></dl>
     </section>
 
@@ -108,7 +114,7 @@
     </section>
     <details class="card acc" id="detGio"><summary>Giờ hoàng đạo</summary>
       <ul id="gioGrid" class="gio"></ul>
-      <p class="legend muted"><span class="hdot hd"></span> Hoàng đạo <span class="hdot hac"></span> Hắc đạo</p>
+      <p class="legend muted"><span class="cg"><span class="hdot hd"></span> Hoàng đạo</span> <span class="cg"><span class="hdot hac"></span> Hắc đạo</span></p>
     </details>
     <details class="card acc"><summary>Sao tốt, sao xấu và ngày kỵ</summary><div id="saoBody"></div></details>
     <details class="card acc"><summary>7 ngày tới</summary><ul id="week" class="week"></ul></details>
@@ -153,10 +159,21 @@
 
   <!-- ============ HỒ SƠ ============ -->
   <section id="v-hoso" class="view" aria-label="Hồ sơ" hidden>
+    <section class="card" id="cardCai" hidden>
+      <h3>Cài lên màn hình chính</h3>
+      <p class="muted" style="margin-bottom:12px">Mở toàn màn hình như app thật, và Safari không tự xóa dữ liệu khi lâu ngày không mở.</p>
+      <ol class="buoc">
+        <li><span>Bấm nút Chia sẻ <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg> trên thanh của Safari.</span></li>
+        <li><span>Kéo xuống, chọn <b>Thêm vào MH chính</b>.</span></li>
+        <li><span>Bấm <b>Thêm</b>.</span></li>
+      </ol>
+      <p class="muted small">App cài riêng dữ liệu với Safari. Nếu đã thêm người hoặc ngày giỗ, hãy Xuất file ở dưới trước, rồi Nhập file trong app.</p>
+    </section>
     <section class="card">
       <div class="row-between"><h3>Giao diện</h3></div>
-      <div class="mode-seg seg3" id="themeSeg" role="group" aria-label="Chọn giao diện">
+      <div class="mode-seg seg4" id="themeSeg" role="group" aria-label="Chọn giao diện">
         <button type="button" data-th="dark" aria-pressed="true">Tối</button>
+        <button type="button" data-th="oled" aria-pressed="false">Đen</button>
         <button type="button" data-th="light" aria-pressed="false">Sáng</button>
         <button type="button" data-th="auto" aria-pressed="false">Theo máy</button>
       </div>
@@ -165,7 +182,15 @@
         <button type="button" data-lv="day" aria-pressed="true">Đầy đủ</button>
         <button type="button" data-lv="nhe" aria-pressed="false">Nhẹ</button>
       </div>
-      <p class="muted small">Chọn Nhẹ nếu máy yếu hoặc muốn tiết kiệm pin.</p>
+      <p class="muted small">Đen hợp màn hình OLED như iPhone X, đỡ tốn pin. Chọn Nhẹ nếu máy yếu.</p>
+      <div id="ngBox" hidden>
+        <p class="sub-h">Nghiêng 3D theo điện thoại</p>
+        <div class="mode-seg" id="ngSeg" role="group" aria-label="Nghiêng 3D theo điện thoại">
+          <button type="button" data-ng="0" aria-pressed="true">Tắt</button>
+          <button type="button" data-ng="1" aria-pressed="false">Bật</button>
+        </div>
+        <p class="muted small" id="ngMsg" role="status">La bàn và trời sao nghiêng theo tay cầm. iPhone có thể hỏi lại quyền mỗi lần mở app.</p>
+      </div>
     </section>
     <section class="card">
       <div class="row-between"><h3>Người trong gia đình</h3><button class="btn primary sm" type="button" id="btnAddP"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Thêm</button></div>
@@ -199,7 +224,7 @@
 <!-- Hộp thoại người -->
 <dialog id="dlgP" aria-labelledby="dlgPTitle">
   <form id="frmP" novalidate>
-    <h2 id="dlgPTitle">Thông tin người</h2>
+    <h2 id="dlgPTitle" tabindex="-1" autofocus>Thông tin người</h2>
     <div class="field"><label for="pTen">Tên gọi</label><input id="pTen" type="text" maxlength="40" autocomplete="off" required aria-describedby="ePTen" placeholder="Ví dụ: Lê, Vợ, Jun"><p id="ePTen" class="err" role="alert"></p></div>
     <fieldset class="field"><legend>Giới tính</legend>
       <div class="seg"><label><input type="radio" name="pGt" value="nam"> Nam</label><label><input type="radio" name="pGt" value="nu"> Nữ</label></div>
@@ -218,7 +243,7 @@
 <!-- Hộp thoại sự kiện -->
 <dialog id="dlgE" aria-labelledby="dlgETitle">
   <form id="frmE" novalidate>
-    <h2 id="dlgETitle">Ngày giỗ, kỷ niệm</h2>
+    <h2 id="dlgETitle" tabindex="-1" autofocus>Ngày giỗ, kỷ niệm</h2>
     <div class="field"><label for="eTen">Tên sự kiện</label><input id="eTen" type="text" maxlength="60" autocomplete="off" required aria-describedby="eETen" placeholder="Ví dụ: Giỗ ông nội"><p id="eETen" class="err" role="alert"></p></div>
     <fieldset class="field"><legend>Loại ngày</legend>
       <div class="seg"><label><input type="radio" name="eLoai" value="am" checked> Âm lịch</label><label><input type="radio" name="eLoai" value="duong"> Dương lịch</label></div>
@@ -239,7 +264,7 @@
 <!-- Chi tiết cung lá số -->
 <dialog id="dlgCung" aria-labelledby="dlgCungTitle">
   <div class="dlg-body">
-    <h2 id="dlgCungTitle"></h2>
+    <h2 id="dlgCungTitle" tabindex="-1" autofocus></h2>
     <div id="dlgCungBody"></div>
     <div class="row-end"><button type="button" class="btn primary" data-close><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Đóng</button></div>
   </div>

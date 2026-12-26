@@ -67,5 +67,13 @@ const cnt = {}; let sum = 0; for (let i = 0; i < 365; i++) { const t = L.addDays
 console.log('    phân bố 2026 (theo tuổi):', JSON.stringify(cnt), 'TB', (sum / 365).toFixed(1));
 const c = L.chonNgay('cuoi', 2026, 12, 1, 60, p, 5); console.log('    chọn ngày cưới 60 ngày từ 1/12/2026:', c.map(x => x.ngay.d + '/' + x.ngay.m + ' ' + x.diemViec));
 eq('chọn ngày không có ngày kỵ cưới', c.every(x => !x.info.kyKeys.includes('cuoi')), true);
+// --- Lời khuyên phải khớp xếp loại; file cần lưu để chạy khi mất mạng phải có đủ ---
+const khuyen = {}; for (let i = 0; i < 400; i++) { const t = L.addDays(2026, 1, 1, i), x = L.dayInfo(t.y, t.m, t.d, p); (khuyen[x.xepLoai] = khuyen[x.xepLoai] || new Set()).add(x.khuyen.split(':')[0]); }
+eq('khuyên ngày Tốt', [...khuyen['Tốt']], ['Ngày tốt']); eq('khuyên ngày Bình thường', [...khuyen['Bình thường']], ['Ngày bình thường']); eq('khuyên ngày Rất tốt', [...khuyen['Rất tốt']], ['Ngày thuận lợi']);
+const fs = require('fs'), path = require('path'), f = n => fs.readFileSync(path.join(__dirname, n), 'utf8');
+const shell = f('sw.js').match(/SHELL = \[([^\]]+)\]/)[1].match(/'([^']+)'/g).map(s => s.slice(1, -1)).filter(s => s !== './');
+eq('SHELL đủ file', shell.filter(s => !fs.existsSync(path.join(__dirname, s))), []);
+eq('SHELL có mọi script và css của trang', [...f('index.html').matchAll(/(?:<script src|<link rel="stylesheet" href)="([^"]+)"/g)].map(m => m[1]).filter(s => !shell.includes(s)), []);
+
 console.log('\nTổng ' + n + ' phép thử, fail=' + fail);
 process.exitCode = fail ? 1 : 0;

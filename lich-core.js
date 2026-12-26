@@ -506,7 +506,8 @@
     info.nen = info.nenKeys.map(function (k) { return VIEC[k]; });
     info.ky = info.kyKeys.map(function (k) { return VIEC[k]; });
     info.khuyen = diem < 45 ? 'Hoãn việc lớn sang ngày khác nếu được; ưu tiên việc thường ngày.' :
-      diem >= 72 ? 'Ngày thuận lợi: nên tranh thủ việc quan trọng đã chuẩn bị sẵn.' : 'Ngày bình thường: làm việc đều đặn, chọn giờ hoàng đạo cho việc cần may mắn.';
+      diem >= 72 ? 'Ngày thuận lợi: nên tranh thủ việc quan trọng đã chuẩn bị sẵn.' :
+      diem >= 60 ? 'Ngày tốt: làm được việc quan trọng, nên chọn thêm giờ hoàng đạo và tránh các việc ngày kỵ.' : 'Ngày bình thường: làm việc đều đặn, chọn giờ hoàng đạo cho việc cần may mắn.';
     info.lyDo = ct.concat(info.chiTietTuoi || []).map(function (x) { return x.ten + ' (' + (x.diem > 0 ? '+' : '') + x.diem + ')'; });
     return info;
   }

@@ -2,6 +2,16 @@
 
 Số phiên bản nằm trong `version.js`. Mỗi lần cập nhật: tăng số phiên bản, ghi vào file này, rồi đẩy lên GitHub. Điện thoại sẽ hiện thông báo "Đã có phiên bản mới".
 
+## 3.1.0 (26/12/2026)
+- Tối ưu cho iPhone X (iOS 16). Bản 3.0.0 dùng một số tính năng chỉ có từ iOS 17.5, 18 và 26 nên trên máy này không có chuyển cảnh tab, ô lịch phóng thành trang ngày, đổi sáng/tối loang tròn, mục thu gọn và hộp thoại đóng mở êm, thẻ trồi lên khi cuộn. Tất cả được viết lại để chạy từ iOS 16.
+- Toàn màn hình quanh tai thỏ, màn hình khởi động đúng cỡ iPhone X, biểu tượng app mới (icon cũ vẫn giữ trong thư mục icons).
+- Khi vuốt, mép màn hình hiện trước ngày sắp tới kèm điểm. Cuộn qua la bàn thì có viên tóm tắt ngày ở mép trên, chạm để về đầu trang.
+- Hộp thoại trên điện thoại là tấm trượt từ đáy, kéo thanh nắm xuống để đóng; không tự bật bàn phím che form.
+- Hồ sơ: thêm giao diện Đen (OLED), nghiêng 3D theo điện thoại, hướng dẫn cài lên màn hình chính iPhone. Xuất file trên iPhone mở bảng Chia sẻ.
+- Nhẹ máy hơn: la bàn tách lớp để GPU xoay, cực quang vẽ chung một canvas với sao, 25 giây không chạm thì dừng chuyển động nền.
+- Sửa: ngày xếp loại "Tốt" nhưng lời khuyên ghi "Ngày bình thường" (cả app và tin Telegram).
+- Sửa: nút giữ màu sáng sau khi chạm trên iPhone; chạm nhanh hai lần vào nút lùi/tiến làm phóng to trang.
+
 ## 3.0.0 (26/12/2026)
 - Giao diện mới "La bàn thiên văn": vòng 12 con giáp xoay để chi của ngày nằm ở đỉnh, đĩa giữa vẽ pha trăng theo ngày âm, điểm ngày chạy số.
 - Nền trời sao và cực quang đổi màu theo điểm của ngày.
