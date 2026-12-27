@@ -192,7 +192,7 @@
     var sx, sy, t0, dx = 0, on = false, lock = 0, n = null;
     area.addEventListener('touchstart', function (e) {
       var x = e.touches[0].clientX; lock = 0; dx = 0;
-      on = e.touches.length === 1 && x > 22 && x < innerWidth - 22 && !e.target.closest('input,select,textarea,dialog,.chips'); // chừa mép cho thao tác quay lại của iPhone
+      on = e.touches.length === 1 && x > 22 && x < innerWidth - 22 && !e.target.closest('input,select,textarea,dialog,.chips,.nhip'); // chừa mép cho thao tác quay lại của iPhone
       if (on) { sx = x; sy = e.touches[0].clientY; t0 = Date.now(); }
     }, { passive: true });
     area.addEventListener('touchmove', function (e) {
@@ -370,7 +370,7 @@
     var xem = $('dlgCung'); if (xem) xem.addEventListener('click', function (e) { var r = xem.getBoundingClientRect(); if (e.target === xem && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right)) dongDlg(xem); });
     // Gợn sóng khi chạm
     document.addEventListener('pointerdown', function (e) {
-      if (lite()) return; var b = e.target.closest('.btn,.icon-btn,.chip-btn,.who-btn,.chip,.ms,.mcell,.tabbar a,.week button,.mm-row.tap'); if (!b) return;
+      if (lite()) return; var b = e.target.closest('.btn,.icon-btn,.chip-btn,.who-btn,.chip,.ms,.mcell,.dep-o,.moc-o,.loc button,.nhip-doc,.tabbar a,.week button,.mm-row.tap'); if (!b) return;
       var r = b.getBoundingClientRect(), s = document.createElement('span'), d = Math.max(r.width, r.height) * 2.2; s.className = 'gon'; s.setAttribute('aria-hidden', 'true');
       s.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px'; b.appendChild(s); setTimeout(function () { s.remove(); }, 650);
     }, { passive: true });

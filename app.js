@@ -153,7 +153,7 @@
     } else { dtx.appendChild(el('b', null, vnDate(sel))); dtx.appendChild(el('small', null, amText(sel))); }
     try { history.replaceState(null, '', hashFor('ngay', sel, mode)); } catch (e) { }
     var target = month ? $('monthView') : $('dayView');
-if (dir && FX) FX.slideIn(target, dir);
+    if (dir && FX) FX.slideIn(target, dir);
     if (month) return renderThang();
     var prof = active(), info = LC.dayInfo(sel.y, sel.m, sel.d, prof), t = today(), isToday = iso(t) === iso(sel), nowH = LC.todayVN().h;
 
@@ -374,45 +374,126 @@ if (dir && FX) FX.slideIn(target, dir);
   }
 
   // ================= LỊCH THÁNG =================
+  var MUC_THANG = [{ k: 'tot', ten: 'Tốt' }, { k: 'vua', ten: 'Bình thường' }, { k: 'care', ten: 'Thận trọng' }, { k: 'xau', ten: 'Xấu' }];
+  var TRANG_KHUYET = 'M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z', locThang = -1;
+  function mucThang(s) { return s >= 60 ? 0 : s >= 45 ? 1 : s >= 32 ? 2 : 3; }
+  function svgEl(tag, at, cha) { var e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (var k in at) e.setAttribute(k, at[k]); if (cha) cha.appendChild(e); return e; }
+  function vongDiem(diem) { // vòng cung dài theo điểm, cùng kiểu với la bàn ở trang ngày
+    var s = svgEl('svg', { 'class': 'vong-diem', viewBox: '0 0 40 40', 'aria-hidden': 'true' });
+    svgEl('circle', { 'class': 'nen', cx: 20, cy: 20, r: 17.5 }, s);
+    svgEl('circle', { 'class': 'cung-diem', cx: 20, cy: 20, r: 17.5, pathLength: 100, 'stroke-dasharray': diem + ' 100', transform: 'rotate(-90 20 20)' }, s).style.setProperty('--p', diem);
+    return s;
+  }
+  function moNgay(d, tu) { sel = d; if (FX) FX.setMorph(tu, function () { return document.querySelector('.hero'); }); go('ngay', d, 'day'); }
+  function apLoc() {
+    $('monthGrid').classList.toggle('dang-loc', locThang >= 0);
+    document.querySelectorAll('#monthGrid .mcell').forEach(function (c) { c.classList.toggle('trung', c.getAttribute('data-muc') === String(locThang)); });
+    document.querySelectorAll('#monthLoc button').forEach(function (c, i) { c.setAttribute('aria-pressed', String(i === locThang)); });
+  }
   function renderThang() {
-    var prof = active(), t = today(), y = sel.y, m = sel.m, first = { y: y, m: m, d: 1 };
+    var prof = active(), t = today(), y = sel.y, m = sel.m;
     var startDow = (LC.jdFromDate(1, m, y) + 1) % 7, offset = (startDow + 6) % 7; // thứ Hai đầu tuần
     var start = LC.addDays(y, m, 1, -offset), g = $('monthGrid'); clear(g);
-    $('monthTitle').textContent = 'Tháng ' + m + '/' + y;
     var a1 = LC.solarToLunar(1, m, y), last = LC.addDays(y, m, 1, 40); last = LC.addDays(last.y, last.m, 1, -1);
     var a2 = LC.solarToLunar(last.d, last.m, last.y);
     $('monthLunar').textContent = 'Âm lịch ' + a1.d + '/' + a1.m + ' đến ' + a2.d + '/' + a2.m + ' năm ' + LC.CAN[LC.yearCanChi(a2.y).can] + ' ' + LC.CHI[LC.yearCanChi(a2.y).chi];
     var days = [], row;
     for (var i = 0; i < 42; i++) {
       if (i % 7 === 0) { row = el('div', 'mrow'); row.setAttribute('role', 'row'); g.appendChild(row); }
-      var d = LC.addDays(start.y, start.m, start.d, i), x = LC.dayInfo(d.y, d.m, d.d, prof), inM = d.m === m;
+      var d = LC.addDays(start.y, start.m, start.d, i), x = LC.dayInfo(d.y, d.m, d.d, prof), inM = d.m === m, muc = mucThang(x.diem);
       var ev = LC.suKienTrongNgay(data.events, d.y, d.m, d.d), special = x.am.d === 1 || x.am.d === 15;
-      var b = el('button', 'mcell' + (inM ? '' : ' out') + (iso(d) === iso(t) ? ' today' : '') + (iso(d) === iso(sel) ? ' sel' : ''));
-      b.type = 'button'; b.setAttribute('role', 'gridcell');
-      b.style.setProperty('--tc', tierColor(x.diem));
-      b.appendChild(el('span', 'sd', String(d.d)));
-      b.appendChild(el('span', 'ld' + (x.am.d === 1 ? ' l1' : ''), x.am.d === 1 ? x.am.d + '/' + x.am.m : String(x.am.d)));
-      var mk = el('span', 'mks'); if (special) mk.appendChild(el('i', 'mk sp')); if (ev.length) mk.appendChild(el('i', 'mk ev', '★')); b.appendChild(mk);
-      b.appendChild(el('i', 'hdot ' + (x.hoangDao ? 'hd' : 'hac')));
-      b.setAttribute('aria-label', THU_NGAN[x.thuIdx] + ' ' + vnDate(d) + ', âm ' + x.am.d + '/' + x.am.m + ', ' + x.xepLoai + ' ' + x.diem + ' điểm' + (ev.length ? ', ' + ev.map(function (e) { return e.ten; }).join(', ') : ''));
-      (function (d) { b.addEventListener('click', function () { sel = d; if (FX) FX.setMorph(this, function () { return document.querySelector('.hero'); }); go('ngay', d, 'day'); }); })(d);
+      var b = el('button', 'mcell k' + muc + (inM ? '' : ' out') + (iso(d) === iso(t) ? ' today' : '') + (iso(d) === iso(sel) ? ' sel' : ''));
+      b.type = 'button'; b.setAttribute('role', 'gridcell'); b.style.setProperty('--tre', (Math.floor(i / 7) + i % 7) * 28 + 'ms');
+      if (inM) b.setAttribute('data-muc', muc);
+      var v = el('span', 'vong-o'); if (inM) v.appendChild(vongDiem(x.diem)); v.appendChild(el('span', 'sd', String(d.d))); b.appendChild(v);
+      var ld = el('span', 'ld' + (special ? ' l1' : '')); if (inM) ld.appendChild(el('i', 'hdot ' + (x.hoangDao ? 'hd' : 'hac')));
+      ld.appendChild(document.createTextNode(x.am.d === 1 ? x.am.d + '/' + x.am.m : String(x.am.d))); b.appendChild(ld);
+      if (inM && special) { var tr = svgIco(TRANG_KHUYET); tr.setAttribute('class', 'mk sp'); b.appendChild(tr); }
+      if (inM && ev.length) b.appendChild(el('i', 'mk ev', '★'));
+      b.setAttribute('aria-label', THU_NGAN[x.thuIdx] + ' ' + vnDate(d) + ', âm ' + x.am.d + '/' + x.am.m + ', ' + x.xepLoai + ' ' + x.diem + ' điểm, ' + (x.hoangDao ? 'hoàng đạo' : 'hắc đạo') + (ev.length ? ', ' + ev.map(function (e) { return e.ten; }).join(', ') : ''));
+      (function (d) { b.addEventListener('click', function () { moNgay(d, this); }); })(d);
       row.appendChild(b);
-      if (inM) days.push({ d: d, x: x, ev: ev });
+      if (inM) days.push({ d: d, x: x, ev: ev, muc: muc, o: b });
       if (i === 34 && LC.addDays(start.y, start.m, start.d, 35).m !== m) break; // tháng chỉ cần 5 hàng
     }
-    // tóm tắt tháng
-    var sum = $('monthSum'); clear(sum); sum.appendChild(el('h3', null, 'Trong tháng ' + m + '/' + y));
-    var kv = el('dl', 'kv stack');
-    function k(a, v) { var dd = el('div'); dd.appendChild(el('dt', null, a)); dd.appendChild(el('dd', null, v)); kv.appendChild(dd); }
-    var best = days.slice().sort(function (p, q) { return q.x.diem - p.x.diem; }).slice(0, 5).sort(function (p, q) { return p.x.jd - q.x.jd; });
-    k('Ngày tốt nhất', best.map(function (o) { return dm(o.d) + ' (' + o.x.diem + ')'; }).join(', '));
-    var xau = days.filter(function (o) { return o.x.tuoi && (o.x.tuoi.biXung || o.x.tuoi.chi.k === 'xung'); });
-    if (prof) k('Xung tuổi ' + prof.ten, xau.map(function (o) { return dm(o.d); }).join(', ') || 'Không có');
-    var mr = days.filter(function (o) { return o.x.am.d === 1 || o.x.am.d === 15; });
-    k('Mùng 1, rằm', mr.map(function (o) { return dm(o.d) + ' (' + o.x.am.d + '/' + o.x.am.m + ' âm)'; }).join(', ') || 'Không có');
-    var evs = []; days.forEach(function (o) { o.ev.forEach(function (e) { evs.push(dm(o.d) + ' ' + e.ten); }); o.x.suKien.filter(function (s) { return s.loai === 'le'; }).forEach(function (s) { evs.push(dm(o.d) + ' ' + s.ten); }); });
-    k('Sự kiện, lễ', evs.join('; ') || 'Không có');
-    sum.appendChild(kv);
+    // số ngày theo mức: vừa là chú thích màu, vừa là bộ lọc
+    var dem = [0, 0, 0, 0]; days.forEach(function (o) { dem[o.muc]++; });
+    $('monthTitle').textContent = 'Tháng ' + m + (dem[0] ? ' có ' + dem[0] + ' ngày tốt' : ' không có ngày tốt');
+    var pho = $('monthPho'), loc = $('monthLoc'); clear(pho); clear(loc);
+    MUC_THANG.forEach(function (q, k) {
+      if (dem[k]) { var u = el('i', 'k' + k); u.style.flexGrow = dem[k]; pho.appendChild(u); }
+      var c = el('button', 'k' + k); c.type = 'button'; c.appendChild(el('b', null, String(dem[k]))); c.appendChild(el('span', null, q.ten));
+      c.setAttribute('aria-label', q.ten + ': ' + dem[k] + ' ngày. Bấm để chỉ làm nổi các ngày này');
+      c.addEventListener('click', function () { locThang = locThang === k ? -1 : k; apLoc(); }); loc.appendChild(c);
+    });
+    apLoc(); renderNhip(days, t); renderDep(days, t); renderMoc(days, t, prof);
+  }
+  // Đường điểm cả tháng, kéo ngón tay để dò từng ngày
+  function renderNhip(days, t) {
+    var box = $('nhip'), docSo = $('nhipDoc'), n = days.length, chon = -1; clear(box);
+    function px(i) { return (i + 0.5) / n * 100; }
+    function py(s) { return 94 - Math.max(0, Math.min(1, (s - 10) / 80)) * 86; }
+    var s = svgEl('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' }), df = svgEl('defs', {}, s);
+    [['nhipNet', 1], ['nhipNen', 0.3]].forEach(function (q) { // màu đổi theo độ cao, khớp với 4 mức điểm
+      var lg = svgEl('linearGradient', { id: q[0], gradientUnits: 'userSpaceOnUse', x1: 0, x2: 0, y1: 0, y2: 100 }, df);
+      [[66, 0], [52, 1], [38, 2], [24, 3]].forEach(function (z) { svgEl('stop', { offset: py(z[0]) + '%', 'class': 'k' + z[1], 'stop-opacity': q[1] === 1 ? 1 : q[1] * z[0] / 66 }, lg); });
+    });
+    var p = days.map(function (o, i) { return [px(i), py(o.x.diem)]; }), net = 'M0 ' + p[0][1] + 'L' + p[0][0] + ' ' + p[0][1];
+    for (var i = 1; i < n; i++) { var gx = (p[i - 1][0] + p[i][0]) / 2; net += 'C' + gx + ' ' + p[i - 1][1] + ' ' + gx + ' ' + p[i][1] + ' ' + p[i][0] + ' ' + p[i][1]; }
+    net += 'L100 ' + p[n - 1][1];
+    svgEl('path', { d: net + 'V100H0Z', fill: 'url(#nhipNen)' }, s); svgEl('line', { 'class': 'moc-tot', x1: 0, x2: 100, y1: py(60), y2: py(60) }, s);
+    svgEl('path', { 'class': 'net', d: net, stroke: 'url(#nhipNet)' }, s); box.appendChild(s);
+    var chu = el('span', 'nhan-tot', 'Tốt'); chu.style.top = py(60) + '%'; box.appendChild(chu);
+    var tia = el('i', 'tia'), cham = el('i', 'cham'); box.appendChild(tia); box.appendChild(cham);
+    var truc = el('div', 'truc'); [1, 8, 15, 22, 29].forEach(function (k) { if (k <= n) { var q = el('span', null, String(k)); q.style.left = px(k - 1) + '%'; truc.appendChild(q); } }); truc.setAttribute('aria-hidden', 'true'); box.appendChild(truc);
+    function dat(i) {
+      i = Math.max(0, Math.min(n - 1, i)); if (i === chon) return; if (days[chon]) days[chon].o.classList.remove('soi');
+      var dau = chon < 0, o = days[chon = i]; if (!dau) o.o.classList.add('soi');
+      tia.style.left = cham.style.left = px(i) + '%'; cham.style.top = py(o.x.diem) + '%'; cham.className = 'cham k' + o.muc;
+      clear(docSo); docSo.className = 'nhip-doc k' + o.muc; docSo.appendChild(el('i', 'mau'));
+      docSo.appendChild(el('b', null, THU_NGAN[o.x.thuIdx] + ' ' + dm(o.d) + (iso(o.d) === iso(t) ? ' (hôm nay)' : ''))); docSo.appendChild(el('span', null, o.x.diem + ' điểm · ' + o.x.xepLoai)); docSo.appendChild(svgIco('M9 6l6 6-6 6'));
+      docSo.setAttribute('aria-label', 'Mở ngày ' + vnDate(o.d) + ', ' + o.x.diem + ' điểm, ' + o.x.xepLoai);
+      box.setAttribute('aria-valuemin', 1); box.setAttribute('aria-valuemax', n); box.setAttribute('aria-valuenow', i + 1); box.setAttribute('aria-valuetext', dm(o.d) + ', ' + o.x.diem + ' điểm, ' + o.x.xepLoai);
+    }
+    function theo(e) { var r = box.getBoundingClientRect(); dat(Math.floor((e.clientX - r.left) / r.width * n)); }
+    box.onpointerdown = function (e) { try { box.setPointerCapture(e.pointerId); } catch (x) { } theo(e); };
+    box.onpointermove = function (e) { if (e.pointerType === 'mouse' ? e.buttons : e.isPrimary) theo(e); };
+    box.onpointerup = box.onpointercancel = function () { if (days[chon]) days[chon].o.classList.remove('soi'); };
+    box.onblur = box.onpointerup;
+    box.onkeydown = function (e) { var k = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageUp: 7, PageDown: -7, Home: -99, End: 99 }[e.key]; if (!k) return; e.preventDefault(); e.stopPropagation(); dat(chon + k); };
+    docSo.onclick = function () { moNgay(days[chon].d, docSo); };
+    dat(sel.d - 1);
+  }
+  function renderDep(days, t) {
+    var box = $('monthBest'), nay = LC.jdFromDate(t.d, t.m, t.y), con = 0; clear(box);
+    days.slice().sort(function (p, q) { return q.x.diem - p.x.diem; }).slice(0, 5).sort(function (p, q) { return p.x.jd - q.x.jd; }).forEach(function (o) {
+      var qua = o.x.jd < nay; if (!qua) con++; var b = el('button', 'dep-o k' + o.muc + (qua ? ' qua' : '')); b.type = 'button'; b.appendChild(el('span', 'thu', THU_NGAN[o.x.thuIdx]));
+      var v = el('span', 'vong-o'); v.appendChild(vongDiem(o.x.diem)); v.appendChild(el('b', null, String(o.d.d))); b.appendChild(v);
+      b.appendChild(el('span', 'so', qua ? 'đã qua' : o.x.diem + 'đ')); b.setAttribute('aria-label', THU_NGAN[o.x.thuIdx] + ' ' + vnDate(o.d) + ', ' + o.x.diem + ' điểm' + (qua ? ', đã qua' : ''));
+      b.addEventListener('click', function () { moNgay(o.d, b); }); box.appendChild(b);
+    });
+    var toi = addMonths(t, 1), sau = $('depSau'); sau.hidden = !!con || sel.m !== t.m || sel.y !== t.y; // tháng này hết ngày đẹp thì mời xem tháng sau
+    sau.textContent = 'Xem ngày đẹp tháng ' + toi.m; sau.onclick = function () { step(1); window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); };
+  }
+  function renderMoc(days, t, prof) {
+    var box = $('monthSum'), nay = LC.jdFromDate(t.d, t.m, t.y), ds = []; clear(box);
+    days.forEach(function (o) {
+      function them(loai, ten) { ds.push({ o: o, loai: loai, ten: ten }); }
+      o.ev.forEach(function (e) { them('ev', e.ten); });
+      o.x.suKien.forEach(function (s) { if (s.loai === 'le') them('le', s.ten); });
+      if (o.x.am.d === 1) them('trang', 'Mùng 1 tháng ' + o.x.am.m + ' âm'); if (o.x.am.d === 15) them('trang', 'Rằm tháng ' + o.x.am.m + ' âm');
+      if (o.x.tuoi && (o.x.tuoi.biXung || o.x.tuoi.chi.k === 'xung')) them('xung', 'Xung tuổi ' + prof.ten);
+    });
+    if (!ds.length) { box.appendChild(el('p', 'muted', 'Tháng này không có mốc nào.')); return; }
+    ds = ds.filter(function (q) { return q.o.x.jd >= nay; }).concat(ds.filter(function (q) { return q.o.x.jd < nay; })); // mốc sắp tới lên trước
+    var HINH = { ev: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z', le: 'M5 21V4h13l-2.5 4L18 12H5', trang: TRANG_KHUYET, xung: 'M12 4l9 16H3zM12 10v4M12 17v.2' };
+    ds.forEach(function (q) {
+      var c = q.o.x.jd - nay, b = el('button', 'moc-o ' + q.loai + (c < 0 ? ' qua' : '')); b.type = 'button';
+      var h = el('span', 'hinh'); h.appendChild(svgIco(HINH[q.loai])); b.appendChild(h);
+      var tx = el('span', 'tx'); tx.appendChild(el('b', null, q.ten)); tx.appendChild(el('span', 'muted small', THU_NGAN[q.o.x.thuIdx] + ' ' + dm(q.o.d) + ' · âm ' + q.o.x.am.d + '/' + q.o.x.am.m)); b.appendChild(tx);
+      b.appendChild(el('span', 'con', c < 0 ? 'đã qua' : c === 0 ? 'hôm nay' : 'còn ' + c + ' ngày'));
+      b.addEventListener('click', function () { moNgay(q.o.d, b); }); box.appendChild(b);
+    });
   }
 
   // ================= CHỌN NGÀY =================

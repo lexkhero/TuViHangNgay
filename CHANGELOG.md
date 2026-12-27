@@ -2,6 +2,14 @@
 
 Số phiên bản nằm trong `version.js`. Mỗi lần cập nhật: tăng số phiên bản, ghi vào file này, rồi đẩy lên GitHub. Điện thoại sẽ hiện thông báo "Đã có phiên bản mới".
 
+## 3.2.0 (27/12/2026)
+- Lịch tháng thiết kế lại: mỗi ngày là một vòng điểm cùng kiểu la bàn, cung càng dài điểm càng cao; ngày tốt sáng lên, hôm nay là đĩa tím. Bỏ màu nền đục ở từng ô.
+- Tiêu đề cho biết tháng có mấy ngày tốt, kèm số ngày theo 4 mức. Chạm một mức để chỉ làm nổi các ngày đó.
+- Thêm "Nhịp tháng": đường điểm cả tháng, kéo ngón tay để dò từng ngày rồi chạm để mở.
+- "Ngày đẹp nhất tháng" và "Mốc cần nhớ" (giỗ, lễ, mùng 1, rằm, xung tuổi) chạm được để mở ngày; mốc sắp tới lên trước, có đếm ngày còn lại.
+- Mùng 1 và rằm dùng hình trăng khuyết. Máy tính: lịch và phần phân tích nằm hai cột.
+- Sửa: bảng màu lịch tháng trước đây thiếu mức "Nên thận trọng".
+
 ## 3.1.3 (27/12/2026)
 - Mở mục khác (Vận tháng, Vận năm...) không còn làm "Giờ hoàng đạo" tự đóng, kể cả ngày mùng 1.
 

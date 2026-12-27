@@ -94,11 +94,16 @@ button, summary, .tabbar a, .dial, .badge { -webkit-user-select: none; user-sele
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; } .btn .ico { width: 18px; height: 18px; }
 .btn.primary { background: linear-gradient(120deg, #7c3aed, #5b34d6); border-color: transparent; box-shadow: 0 6px 18px rgba(124,58,237,.32); }
 .icon-btn, .chip-btn, .btn, .who-btn, .chip, .tabbar a, .week button, .mm-row.tap { position: relative; overflow: hidden; }
-.mcell { overflow: hidden; border-radius: 13px; }
+.mcell { overflow: hidden; }
+/* Lịch tháng: vòng điểm vẽ dần từ góc trên, đường nhịp tháng mở từ trái sang */
+.cung-diem { animation: veCung .75s var(--e) var(--tre, 0ms) backwards; } @keyframes veCung { from { stroke-dashoffset: var(--p); opacity: 0; } }
+.pho i { transform-origin: 0 50%; animation: dai .7s var(--e) backwards; } .nhip svg { animation: moRa .9s var(--e) backwards; } @keyframes moRa { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+[data-fx="nhe"] .cung-diem, [data-fx="nhe"] .pho i, [data-fx="nhe"] .nhip svg { animation: none; }
+.nhip .cham, .nhip .tia { transition: left .16s ease-out, top .16s ease-out; }
 .gon { position: absolute !important; border-radius: 50%; pointer-events: none; background: currentColor; opacity: .22; animation: gon .6s ease-out forwards; }
 @keyframes gon { from { transform: scale(0); } to { transform: scale(1); opacity: 0; } }
 @media (hover: hover) {
-  .ms:hover { border-color: var(--c); transform: translateY(-2px); } .mcell:hover { transform: translateY(-2px); }
+  .ms:hover { border-color: var(--c); transform: translateY(-2px); }
   .btn.primary:hover { background: linear-gradient(120deg, #6d28d9, #4c28c4); }
 }
 
@@ -115,7 +120,7 @@ body { padding-bottom: calc(84px + var(--day-tab)); } .toast { bottom: calc(80px
 
 /* Nội dung */
 #v-ngay { touch-action: pan-y pinch-zoom; }
-.view:not([hidden]) { animation: none; } #monthGrid .mrow { animation: none; }
+.view:not([hidden]) { animation: none; }
 .week .bar i { transform-origin: 0 50%; animation: dai .8s var(--e) backwards; background: linear-gradient(90deg, #7c3aed, var(--accent)); } @keyframes dai { from { transform: scaleX(0); } }
 #chonKq > li { animation: hien .5s var(--e) backwards; } #chonKq > li:nth-child(3) { animation-delay: .05s; } #chonKq > li:nth-child(4) { animation-delay: .1s; } #chonKq > li:nth-child(5) { animation-delay: .15s; } #chonKq > li:nth-child(n+6) { animation-delay: .2s; }
 details.dong > summary::after { transform: rotate(45deg) translate(-2px, -2px); }
