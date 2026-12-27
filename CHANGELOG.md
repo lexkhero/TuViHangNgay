@@ -2,6 +2,9 @@
 
 Số phiên bản nằm trong `version.js`. Mỗi lần cập nhật: tăng số phiên bản, ghi vào file này, rồi đẩy lên GitHub. Điện thoại sẽ hiện thông báo "Đã có phiên bản mới".
 
+## 3.1.1 (27/12/2026)
+- Tab Theo ngày: đưa mục "Giờ hoàng đạo" lên trên "Các mặt cuộc sống" (cả điện thoại và máy tính).
+
 ## 3.1.0 (26/12/2026)
 - Tối ưu cho iPhone X (iOS 16). Bản 3.0.0 dùng một số tính năng chỉ có từ iOS 17.5, 18 và 26 nên trên máy này không có chuyển cảnh tab, ô lịch phóng thành trang ngày, đổi sáng/tối loang tròn, mục thu gọn và hộp thoại đóng mở êm, thẻ trồi lên khi cuộn. Tất cả được viết lại để chạy từ iOS 16.
 - Toàn màn hình quanh tai thỏ, màn hình khởi động đúng cỡ iPhone X, biểu tượng app mới (icon cũ vẫn giữ trong thư mục icons).

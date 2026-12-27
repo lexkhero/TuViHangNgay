@@ -336,7 +336,7 @@ input[type="text"] { font: inherit; color: var(--text); background: var(--card);
 #dayView[hidden] { display: none; }
 #dayView .col { display: contents; }
 #banner { order: 1; } #dayView .hero { order: 2; } #dayView .grid2 { order: 3; } #cardMat, #cardSetup { order: 4; }
-#detThang { order: 5; } #detNam { order: 6; } #cardTuoi { order: 7; } #dayView .col-b > details { order: 8; }
+#detThang { order: 5; } #detNam { order: 6; } #cardTuoi { order: 7; } #dayView .col-b > details { order: 8; } #dayView #detGio { order: 3; }
 #dayView .grid2 { margin-bottom: 12px; }
 
 /* Màn nhỏ 320px */
