@@ -2,6 +2,24 @@
 
 Số phiên bản nằm trong `version.js`. Mỗi lần cập nhật: tăng số phiên bản, ghi vào file này, rồi đẩy lên GitHub. Điện thoại sẽ hiện thông báo "Đã có phiên bản mới".
 
+## 3.3.0 (27/12/2026)
+Rà lại nghiệp vụ, đối chiếu với lịch đã công bố và công thức thiên văn. Điểm một số ngày và mức của vài mục trong lá số sẽ khác bản trước.
+
+Sửa sai:
+- Ngày hoàng đạo, hắc đạo và sao ngày tính theo tháng âm lịch như lịch in phổ biến (trước đây theo tháng tiết khí, khác 65 ngày trong năm 2026). Can chi tháng cũng theo tháng âm. Trực vẫn theo tiết khí.
+- Lá số: người có cung Mệnh ở Tý hoặc Sửu bị tính sai Cục, kéo theo sai vị trí 14 chính tinh (khoảng 17% lá số).
+- Lá số: Thiên Khôi, Thiên Việt tuổi Canh theo bản phổ biến ở Việt Nam (Ngọ, Dần).
+- Tiết khí tính bằng hoàng kinh biểu kiến của Mặt Trời, có giờ phút. Trước đây 37 trên 4.824 tiết từ 1900 đến 2100 bị lệch một ngày.
+- Sát Chủ tháng 7 là ngày Sửu, tháng 8 là ngày Hợi theo bảng phổ biến; bản chép khác vẫn được nhắc nhẹ. Trực Khai kỵ động thổ, Trực Chấp kỵ khai trương.
+
+Thêm:
+- Giờ nên chọn: hoàng đạo, không xung tuổi, chỉ gợi ý giờ chưa qua; kèm giờ hợp đi xa. Mỗi giờ có tên thần.
+- 27 sao ngày (Thiên Xá, Tam Hợp, Lục Hợp, Nguyệt Tài, Trùng Tang, Cô Thần...). Chọn ngày trừ điểm khi sao kỵ đúng việc đang chọn.
+- Hướng nên tránh (Hạc thần), ngày Nguyệt Tận, ngày lễ dương lịch, Tết Thanh minh.
+- Vận năm: 8 hạn, Hình và Phá Thái Tuế, hướng tránh động thổ trong năm.
+- Lá số: độ sáng của sao, Hỏa Tinh, Linh Tinh, Tuần, Triệt, vòng Tràng Sinh và 17 phụ tinh; điểm cung có tính cung chiếu.
+- Form hồ sơ nhắc hai trường hợp hay chọn nhầm giờ sinh: 23 giờ đến 24 giờ, và miền Nam giai đoạn 1960 đến 13/6/1975.
+
 ## 3.2.0 (27/12/2026)
 - Lịch tháng thiết kế lại: mỗi ngày là một vòng điểm cùng kiểu la bàn, cung càng dài điểm càng cao; ngày tốt sáng lên, hôm nay là đĩa tím. Bỏ màu nền đục ở từng ô.
 - Tiêu đề cho biết tháng có mấy ngày tốt, kèm số ngày theo 4 mức. Chạm một mức để chỉ làm nổi các ngày đó.

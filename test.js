@@ -62,6 +62,35 @@ const am3010 = L.suKienSapToi(ev, 2026, 11, 29, 40).map(x => x.ngay.d + '/' + x.
 console.log('    giỗ 30/10 âm (tháng thiếu rơi vào ngày cuối tháng):', am3010);
 eq('29/2 năm thường', L.suKienTrongNgay(ev, 2027, 3, 1).map(e => e.ten), ['Kỷ niệm']);
 
+// --- 31 ngày tháng 12/2026 (thuvienphapluat.vn): can chi, hoàng/hắc đạo, thần, trực ---
+const T12 = '01 Kỷ Dậu 0 Chu Tước Khai|02 Canh Tuất 1 Kim Quỹ Bế|03 Tân Hợi 1 Thiên Đức Kiến|04 Nhâm Tý 0 Bạch Hổ Trừ|05 Quý Sửu 1 Ngọc Đường Mãn|06 Giáp Dần 0 Thiên Lao Bình|07 Ất Mão 0 Huyền Vũ Bình|08 Bính Thìn 1 Tư Mệnh Định|09 Đinh Tỵ 0 Huyền Vũ Chấp|10 Mậu Ngọ 1 Tư Mệnh Phá|11 Kỷ Mùi 0 Câu Trần Nguy|12 Canh Thân 1 Thanh Long Thành|13 Tân Dậu 1 Minh Đường Thu|14 Nhâm Tuất 0 Thiên Hình Khai|15 Quý Hợi 0 Chu Tước Bế|16 Giáp Tý 1 Kim Quỹ Kiến|17 Ất Sửu 1 Thiên Đức Trừ|18 Bính Dần 0 Bạch Hổ Mãn|19 Đinh Mão 1 Ngọc Đường Bình|20 Mậu Thìn 0 Thiên Lao Định|21 Kỷ Tỵ 0 Huyền Vũ Chấp|22 Canh Ngọ 1 Tư Mệnh Phá|23 Tân Mùi 0 Câu Trần Nguy|24 Nhâm Thân 1 Thanh Long Thành|25 Quý Dậu 1 Minh Đường Thu|26 Giáp Tuất 0 Thiên Hình Khai|27 Ất Hợi 0 Chu Tước Bế|28 Bính Tý 1 Kim Quỹ Kiến|29 Đinh Sửu 1 Thiên Đức Trừ|30 Mậu Dần 0 Bạch Hổ Mãn|31 Kỷ Mão 1 Ngọc Đường Bình'.split('|');
+eq('31 ngày 12/2026 khớp lịch đã công bố', T12.filter(r => { const x = L.dayInfo(2026, 12, +r.slice(0, 2)); return [r.slice(0, 2), x.canChi.ngay, x.hoangDao ? 1 : 0, x.than, x.truc].join(' ') !== r; }), []);
+eq('8/12/2026 tháng âm và tháng tiết khí', [L.dayInfo(2026, 12, 8).canChi.thang, L.dayInfo(2026, 12, 8).canChi.thangTiet], ['Kỷ Hợi', 'Canh Tý']);
+// Hoàng đạo khi tháng âm khác tháng tiết khí, và sao theo tháng âm (quantrimang.com)
+[[3844, 8, 4, true], [2381, 8, 8, true], [6855, 8, 9, false], [3845, 12, 17, true], [2341, 12, 10, true], [2341, 11, 12, false], [3318, 8, 10, false], [1387, 8, 25, true]].forEach(([y, m, d, h]) => eq(`${d}/${m}/${y} hoàng đạo`, L.dayInfo(y, m, d).hoangDao, h));
+[[1387, 8, 25, 'Mẫu Thương,Thọ Tử,Sát Chủ'], [3878, 8, 27, 'Thổ Ôn,Quả Tú'], [3349, 8, 12, 'Sinh Khí,Nguyệt Tài,Tai Sát'], [1608, 11, 1, 'Thiên Xá,Sinh Khí'], [4608, 8, 20, 'Giải Thần,Nguyệt Hình'], [3312, 10, 1, 'Nguyệt Đức'], [3845, 7, 2, 'Thiên Cương,Địa Tặc']].forEach(([y, m, d, ds]) => ds.split(',').forEach(t => has(`${d}/${m}/${y}`, sao(L.dayInfo(y, m, d)), t)));
+eq('trực 25/8/1387', L.dayInfo(1387, 8, 25).truc, 'Chấp');
+eq('Hạc thần', [[1387, 8, 25], [3318, 8, 10], [3312, 10, 1], [2026, 1, 20], [2026, 12, 8]].map(([y, m, d]) => L.dayInfo(y, m, d).huong.hacThan), ['Chính Bắc', 'Đông Bắc', 'Chính Nam', null, 'Chính Đông']);
+eq('hướng tốt trùng Hạc thần thì xếp vào tránh (6/2/2027)', [L.dayInfo(2027, 2, 6).huong.nen, L.dayInfo(2027, 2, 6).huong.tranh], ['Tây Nam (Hỷ thần)', 'Chính Đông (Hạc thần, trùng hướng Tài thần)']);
+// Tiết khí: giờ phút đã công bố (Đông chí 21/12/2026 20:50 UTC, Hạ chí 21/6/2025 02:42, Xuân phân 20/3/2024 03:06, Đông chí 21/12/2020 10:02)
+const tk = (y, m, d) => { const t = L.tietKhi(y, m, d); return [t.ten, t.tu.d + '/' + t.tu.m, t.tu.h + ':' + L.pad(t.tu.ph)]; };
+eq('Đông chí 2026', tk(2026, 12, 22), ['Đông chí', '22/12', '3:50']); eq('Hạ chí 2025', tk(2025, 6, 21), ['Hạ chí', '21/6', '9:42']); eq('Xuân phân 2024', tk(2024, 3, 20), ['Xuân phân', '20/3', '10:06']); eq('Đông chí 2020', tk(2020, 12, 21), ['Đông chí', '21/12', '17:02']);
+eq('Bạch lộ 2014 rơi 00:01 ngày 8/9', [L.dayInfo(2014, 9, 7).tietMoi, L.dayInfo(2014, 9, 8).tietMoi], [null, 'Bạch lộ']);
+// Hạn năm (hoatieu.vn), Thái Tuế, hướng kỵ năm
+const tuoiHan = (g, h) => { const r = []; for (let i = 11; i <= 98; i++) if (L.hanNam(i, g) === h) r.push(i); return r; };
+eq('nam hạn Huỳnh Tuyền', tuoiHan('nam', 'Huỳnh Tuyền'), [18, 27, 36, 45, 54, 63, 72, 81, 89, 90, 98]); eq('nữ hạn Huỳnh Tuyền', tuoiHan('nu', 'Huỳnh Tuyền'), [14, 23, 32, 41, 49, 50, 58, 67, 76, 85, 94]); eq('nữ hạn Thiên Tinh', tuoiHan('nu', 'Thiên Tinh'), [11, 19, 20, 28, 37, 46, 55, 64, 73, 82, 91]);
+eq('nam 1990 năm 2026 hạn', L.vanNam(hs, 2026).han, 'Tam Kheo');
+eq('hướng kỵ 2026', L.huongKyNam(2026).map(h => h.huong + ':' + h.ly.join('+')), ['Nam:Thái Tuế+Ngũ Hoàng', 'Bắc:Tuế Phá+Tam Sát']); eq('Ngũ Hoàng 2024, 2025, 2027', [2024, 2025, 2027].map(y => L.huongKyNam(y).find(h => h.ly.includes('Ngũ Hoàng')).huong), ['Tây', 'Đông Bắc', 'Bắc']);
+eq('giờ xung tuổi Ngọ', L.dayInfo(2026, 12, 27, p).gio.filter(g => g.xungTuoi).map(g => g.chi), ['Tý']);
+eq('ngày lễ 24/11', [L.dayInfo(2025, 11, 24).suKien.length, L.dayInfo(2026, 11, 24).suKien.map(s => s.ten)], [0, ['Ngày Văn hóa Việt Nam (nghỉ lễ)']]);
+
+// --- Lá số: Cục theo bảng chuẩn (hàng: can năm Giáp Kỷ, Ất Canh, Bính Tân, Đinh Nhâm, Mậu Quý; cột: cung Mệnh Tý..Hợi) ---
+const S = require('./laso.js'), CUC = ['226633554466', '665544332255', '553322446633', '334466225544', '442255663322'], soCuc = { 'Thủy': 2, 'Mộc': 3, 'Kim': 4, 'Thổ': 5, 'Hỏa': 6 };
+let saiCuc = 0, thieuSao = 0; for (let i = 0; i < 2400; i++) { const t = L.addDays(1940, 1, 1, (i * 7919) % 30000), r = S.lapLaSo({ gioiTinh: i % 2 ? 'nam' : 'nu', d: t.d, m: t.m, y: t.y, gio: i % 12 }, 2026); if (soCuc[r.cuc.split(' ')[0]] !== +CUC[r.hoSo.can % 5][r.menh.chi]) saiCuc++; if (new Set(r.cung.flatMap(c => c.sao.map(s => s.ten))).size !== 44 || r.cung.filter(c => c.tuan).length !== 2 || r.cung.filter(c => c.triet).length !== 2) thieuSao++; }
+eq('Cục đúng trên 2400 lá số', saiCuc, 0); eq('đủ 44 sao, Tuần và Triệt mỗi loại 2 cung', thieuSao, 0);
+const lsLee = S.lapLaSo(p, 2026), oCung = t => lsLee.cung.find(c => c.sao.some(s => s.ten === t)).chiTen;
+eq('lá số nam Canh Ngọ 11/4 giờ Dần', [lsLee.menh.ten, lsLee.than.ten, lsLee.cuc, oCung('Tử Vi'), oCung('Thiên Khôi'), oCung('Thiên Việt'), oCung('Lộc Tồn')], ['Mão', 'Mùi', 'Thổ ngũ cục', 'Thân', 'Ngọ', 'Dần', 'Thân']);
+
 // --- Phân bố điểm, chọn ngày ---
 const cnt = {}; let sum = 0; for (let i = 0; i < 365; i++) { const t = L.addDays(2026, 1, 1, i), x = L.dayInfo(t.y, t.m, t.d, p); cnt[x.xepLoai] = (cnt[x.xepLoai] || 0) + 1; sum += x.diem; }
 console.log('    phân bố 2026 (theo tuổi):', JSON.stringify(cnt), 'TB', (sum / 365).toFixed(1));

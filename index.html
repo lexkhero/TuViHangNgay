@@ -105,6 +105,7 @@
     </div>
     <div class="col col-b">
     <details class="card acc" id="detGio" data-rieng open><summary>Giờ hoàng đạo</summary>
+      <p id="gioChon" class="gio-chon"></p>
       <ul id="gioGrid" class="gio"></ul>
       <p class="legend muted"><span class="cg"><span class="hdot hd"></span> Hoàng đạo</span> <span class="cg"><span class="hdot hac"></span> Hắc đạo</span></p>
     </details>
@@ -239,7 +240,7 @@
       <p id="ePGt" class="err" role="alert"></p>
     </fieldset>
     <div class="field"><label for="pBirth">Ngày sinh (dương lịch)</label><input id="pBirth" type="date" min="1900-01-01" required aria-describedby="ePBirth"><p id="ePBirth" class="err" role="alert"></p><p id="pBirthAm" class="muted small"></p></div>
-    <div class="field"><label for="pGio">Giờ sinh</label><select id="pGio" aria-describedby="ePGio"></select><p id="ePGio" class="err" role="alert"></p><p class="muted small">Cần giờ sinh để lập lá số tử vi.</p></div>
+    <div class="field"><label for="pGio">Giờ sinh</label><select id="pGio" aria-describedby="ePGio"></select><p id="ePGio" class="err" role="alert"></p><p id="pGioNote" class="muted small" aria-live="polite">Cần giờ sinh để lập lá số tử vi.</p></div>
     <div class="row-end">
       <button type="button" class="btn ghost danger" id="btnDelP"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Xóa</button>
       <button type="button" class="btn ghost" data-close><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Hủy</button>

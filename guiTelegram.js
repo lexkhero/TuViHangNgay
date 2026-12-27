@@ -71,7 +71,7 @@ function parseEvents(list) {
 }
 
 // ---------- soạn tin ----------
-function gioTot(info) { return info.gio.filter(g => g.tot).map(g => g.chi + ' ' + g.range.slice(0, 2) + 'h-' + (+g.range.slice(6, 8) + 1) + 'h').join(', '); }
+const gioNgan = g => (+g.range.slice(0, 2)) + '-' + (+g.range.slice(6, 8) + 1) + 'h';
 function bar(d) { const k = Math.round(d / 10); return '█'.repeat(k) + '░'.repeat(10 - k); }
 
 function buildMessage(day, profile, events, pageUrl) {
@@ -91,7 +91,7 @@ function buildMessage(day, profile, events, pageUrl) {
     else if (s.loai === 'ram') ev.push(`Rằm tháng ${info.am.m}: cúng lễ, giữ tâm thanh tịnh.`);
     else ev.push(s.ten);
   });
-  if (info.tietMoi) ev.push('Hôm nay vào tiết ' + info.tietMoi);
+  if (info.tietMoi) { const tk = LC.tietKhi(day.y, day.m, day.d).tu; ev.push(`Hôm nay vào tiết ${info.tietMoi} lúc ${p2(tk.h)}:${p2(tk.ph)}`); }
   (info.sinhNhat || []).forEach(s => ev.push(s + ' 🎂'));
   LC.suKienTrongNgay(events, day.y, day.m, day.d).forEach(e => ev.push('Hôm nay: ' + e.ten));
   if (ev.length) { L.push(''); L.push('<b>Hôm nay</b>'); ev.forEach(e => L.push('• ' + esc(e))); }
@@ -109,8 +109,9 @@ function buildMessage(day, profile, events, pageUrl) {
   L.push('');
   L.push('<b>Nên:</b> ' + esc(info.nen.join(', ') || 'việc thường ngày'));
   L.push('<b>Tránh:</b> ' + esc(info.ky.join(', ') || 'không có'));
-  L.push('<b>Giờ tốt:</b> ' + esc(gioTot(info)));
-  L.push(`<b>Hướng:</b> Hỷ thần ${esc(info.huong.hyThan)}, Tài thần ${esc(info.huong.taiThan)}`);
+  const hop = info.gio.filter(g => g.tot && !g.xungTuoi), xa = hop.filter(g => g.ltp.tot > 0);
+  L.push('<b>Giờ nên chọn:</b> ' + esc(hop.map(g => g.chi + ' ' + gioNgan(g)).join(', ')) + (xa.length ? '. Cần đi xa thì hợp nhất: ' + xa.map(gioNgan).join(', ') : ''));
+  L.push(`<b>Hướng:</b> nên đi ${esc(info.huong.nen)}` + (info.huong.hacThan ? `; tránh ${esc(info.huong.tranh)}` : ''));
   if (info.saoTot.length) L.push('<b>Sao tốt:</b> ' + esc(info.saoTot.map(s => s.ten).join(', ')));
   if (info.saoXau.length) L.push('<b>Sao xấu:</b> ' + esc(info.saoXau.map(s => s.ten).join(', ')));
   L.push('<b>Tuổi xung ngày:</b> ' + esc(info.tuoiXung.join(', ')));
@@ -148,6 +149,7 @@ function buildMessage(day, profile, events, pageUrl) {
     L.push('');
     L.push(`<b>Vận năm ${esc(info.vanNam.nam)}</b> (tuổi mụ ${info.vanNam.tuoiMu})`);
     info.vanNam.muc.forEach(m => L.push(`• ${esc(m.ten)}: ${esc(m.ct)}`));
+    L.push('• Hướng tránh động thổ, sửa nhà lớn: ' + esc(info.vanNam.huongKy.map(h => `${h.huong} (${h.ly.join(', ')})`).join('; ')));
     try {
       const v = LS.vanTheoNam(profile, info.am.y);
       L.push(`• Trọng tâm năm: ${esc(v.tieuHan.y)} (${esc(v.tieuHan.dg.nhan.toLowerCase())}): ${esc(v.tieuHan.dg.loi)}`);

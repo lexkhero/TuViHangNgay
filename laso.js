@@ -1,6 +1,6 @@
 /* laso.js - Lập lá số tử vi cơ bản (Bắc phái phổ thông): 12 cung, Mệnh/Thân, Cục, 14 chính tinh,
- * phụ tinh chính (Lộc Tồn, Kình Dương, Đà La, Văn Xương, Văn Khúc, Tả Phù, Hữu Bật, Thiên Khôi, Thiên Việt, Địa Không, Địa Kiếp),
- * Tứ Hóa theo can năm, Đại vận, Tiểu hạn. Chưa xét miếu/vượng/hãm và các sao nhỏ. Cần lich-core.js.
+ * lục cát, lục sát, Lộc Tồn, các phụ tinh thường dùng, độ sáng (miếu, vượng, đắc, bình, hãm), Tuần, Triệt, vòng Tràng Sinh,
+ * Tứ Hóa theo can năm, Đại vận, Tiểu hạn. Theo cách an sao phổ biến ở Việt Nam. Cần lich-core.js.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(require('./lich-core.js'));
@@ -12,7 +12,7 @@
   var CUC = { Thủy: [2, 'Thủy nhị cục'], Mộc: [3, 'Mộc tam cục'], Kim: [4, 'Kim tứ cục'], Thổ: [5, 'Thổ ngũ cục'], Hỏa: [6, 'Hỏa lục cục'] };
   var DAN_CAN = [2, 4, 6, 8, 0, 2, 4, 6, 8, 0]; // Ngũ hổ độn: can tại cung Dần theo can năm
   var LOC_TON = [2, 3, 5, 6, 5, 6, 8, 9, 11, 0];
-  var KHOI_VIET = [[1, 7], [0, 8], [11, 9], [11, 9], [1, 7], [0, 8], [1, 7], [6, 2], [3, 5], [3, 5]];
+  var KHOI_VIET = [[1, 7], [0, 8], [11, 9], [11, 9], [1, 7], [0, 8], [6, 2], [6, 2], [3, 5], [3, 5]]; // can Canh: bản phổ biến ở Việt Nam là Ngọ, Dần; có sách ghi Sửu, Mùi
   // Tứ hóa: [Lộc, Quyền, Khoa, Kỵ] theo can năm (bản phổ biến ở Việt Nam; các trường phái khác nhau ở can Canh, Nhâm)
   var TU_HOA = [
     ['Liêm Trinh', 'Phá Quân', 'Vũ Khúc', 'Thái Dương'], ['Thiên Cơ', 'Thiên Lương', 'Tử Vi', 'Thái Âm'],
@@ -21,6 +21,18 @@
     ['Thái Dương', 'Vũ Khúc', 'Thái Âm', 'Thiên Đồng'], ['Cự Môn', 'Thái Dương', 'Văn Khúc', 'Văn Xương'],
     ['Thiên Lương', 'Tử Vi', 'Tả Phù', 'Vũ Khúc'], ['Phá Quân', 'Cự Môn', 'Thái Âm', 'Tham Lang']
   ];
+  // Độ sáng theo 12 cung từ Tý đến Hợi: M miếu, V vượng, D đắc, B bình hòa, H hãm
+  var SANG = {
+    'Tử Vi': 'BDMBVMMDMBVB', 'Liêm Trinh': 'VDVHMHVDVHMH', 'Thiên Đồng': 'VHMDHDHHMHHD', 'Vũ Khúc': 'VMVDMHVMVDMH', 'Thái Dương': 'HDVVVMMDHHHH', 'Thiên Cơ': 'DDHMMVDDVMMH',
+    'Thiên Phủ': 'MBMBVDMDMBVD', 'Thái Âm': 'VDHHHHHDVMMM', 'Tham Lang': 'HMDHVHHMDHVH', 'Cự Môn': 'VHVMHHVHDMHD', 'Thiên Tướng': 'VDMHVDVDMHVD', 'Thiên Lương': 'VDVVMHMDVHMH',
+    'Thất Sát': 'MDMHHVMDMHHV', 'Phá Quân': 'MVHHDHMVHHDH', 'Kình Dương': 'HDHHDHHDHHDH', 'Đà La': 'HDHHDHHDHHDH', 'Hỏa Tinh': 'HHDDDDDHHHHH', 'Linh Tinh': 'HHDDDDDHHHHH',
+    'Địa Không': 'HHDHHDHHDHHD', 'Địa Kiếp': 'HHDHHDHHDHHD'
+  };
+  var SANG_TEN = { M: 'miếu địa', V: 'vượng địa', D: 'đắc địa', B: 'bình hòa', H: 'hãm địa' };
+  var TRANG_SINH = ['Tràng Sinh', 'Mộc Dục', 'Quan Đới', 'Lâm Quan', 'Đế Vượng', 'Suy', 'Bệnh', 'Tử', 'Mộ', 'Tuyệt', 'Thai', 'Dưỡng'];
+  var TRANG_SINH_KHOI = { 2: 8, 5: 8, 3: 11, 4: 5, 6: 2 }; // theo cục
+  // theo nhóm tam hợp của chi năm: 0 Thân Tý Thìn, 1 Hợi Mão Mùi, 2 Dần Ngọ Tuất, 3 Tỵ Dậu Sửu
+  var NHOM = [0, 3, 2, 1, 0, 3, 2, 1, 0, 3, 2, 1], HOA_KHOI = [2, 9, 1, 3], LINH_KHOI = [10, 10, 3, 10], THIEN_MA = [2, 5, 8, 11], DAO_HOA = [9, 0, 3, 6];
   var HOA_TEN = ['Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Hóa Kỵ'];
   var CHINH_TINH_Y = {
     'Tử Vi': 'đế tinh: uy quyền, tự trọng, có khả năng lãnh đạo',
@@ -51,7 +63,7 @@
     var duong = canNam % 2 === 0, thuan = (duong && hs.gioiTinh === 'nam') || (!duong && hs.gioiTinh === 'nu');
 
     var menh = mod(2 + (m - 1) - h, 12), than = mod(2 + (m - 1) + h, 12);
-    function canCung(c) { return mod(DAN_CAN[canNam] + (c - 2), 10); }
+    function canCung(c) { return mod(DAN_CAN[canNam] + mod(c - 2, 12), 10); } // đếm từ Dần đi thuận, Tý và Sửu là cung thứ 11, 12
     var cucInfo = CUC[napAmHanh(canCung(menh), menh)], cuc = cucInfo[0];
 
     // Tử Vi
@@ -60,7 +72,7 @@
     var thienPhu = mod(16 - tuVi, 12);
     var sao = {}; // chi -> [{ten, loai}]
     for (var i = 0; i < 12; i++) sao[i] = [];
-    function dat(ten, c, loai) { sao[mod(c, 12)].push({ ten: ten, loai: loai }); }
+    function dat(ten, c, loai) { c = mod(c, 12); var g = SANG[ten] ? SANG[ten].charAt(c) : null; sao[c].push({ ten: ten, loai: loai, sang: g, sangTen: g ? SANG_TEN[g] : '' }); }
     [['Tử Vi', 0], ['Thiên Cơ', -1], ['Thái Dương', -3], ['Vũ Khúc', -4], ['Thiên Đồng', -5], ['Liêm Trinh', -8]].forEach(function (s) { dat(s[0], tuVi + s[1], 'chinh'); });
     [['Thiên Phủ', 0], ['Thái Âm', 1], ['Tham Lang', 2], ['Cự Môn', 3], ['Thiên Tướng', 4], ['Thiên Lương', 5], ['Thất Sát', 6], ['Phá Quân', 10]].forEach(function (s) { dat(s[0], thienPhu + s[1], 'chinh'); });
 
@@ -70,6 +82,18 @@
     dat('Tả Phù', 4 + (m - 1), 'cat'); dat('Hữu Bật', 10 - (m - 1), 'cat');
     dat('Thiên Khôi', KHOI_VIET[canNam][0], 'cat'); dat('Thiên Việt', KHOI_VIET[canNam][1], 'cat');
     dat('Địa Kiếp', 11 + h, 'sat'); dat('Địa Không', 11 - h, 'sat');
+    // Hỏa, Linh: dương nam âm nữ thì Hỏa đi thuận, Linh đi nghịch; âm nam dương nữ ngược lại
+    var nh = NHOM[chiNam], ch = thuan ? 1 : -1;
+    dat('Hỏa Tinh', HOA_KHOI[nh] + ch * h, 'sat'); dat('Linh Tinh', LINH_KHOI[nh] - ch * h, 'sat');
+    // Phụ tinh nhỏ: nho+ là tốt, nho- là xấu
+    dat('Thiên Mã', THIEN_MA[nh], 'nho+'); dat('Đào Hoa', DAO_HOA[nh], 'nho+'); dat('Hồng Loan', 3 - chiNam, 'nho+'); dat('Thiên Hỷ', 9 - chiNam, 'nho+');
+    dat('Long Trì', 4 + chiNam, 'nho+'); dat('Phượng Các', 10 - chiNam, 'nho+');
+    var mua = Math.floor(mod(chiNam - 2, 12) / 3); dat('Cô Thần', [5, 8, 11, 2][mua], 'nho-'); dat('Quả Tú', [1, 4, 7, 10][mua], 'nho-');
+    dat('Thiên Hình', 9 + (m - 1), 'nho-'); dat('Thiên Riêu', 1 + (m - 1), 'nho-'); dat('Thiên Khốc', 6 - chiNam, 'nho-'); dat('Thiên Hư', 6 + chiNam, 'nho-');
+    dat('Thái Tuế', chiNam, 'nho-'); dat('Tang Môn', chiNam + 2, 'nho-'); dat('Bạch Hổ', chiNam + 8, 'nho-');
+    dat('Tiểu Hao', loc + ch * 3, 'nho-'); dat('Đại Hao', loc + ch * 9, 'nho-');
+    // Tuần theo tuần giáp của năm sinh, Triệt theo can năm sinh
+    var dauTuan = mod(chiNam - canNam, 12), tuan = [mod(dauTuan + 10, 12), mod(dauTuan + 11, 12)], triet = [[8, 9], [6, 7], [4, 5], [2, 3], [0, 1]][canNam % 5];
 
     // Tứ hóa: gắn nhãn vào sao tương ứng
     TU_HOA[canNam].forEach(function (tenSao, k) {
@@ -87,9 +111,11 @@
       var c = mod(menh + j, 12), daiVanTu = cuc + 10 * (thuan ? j : mod(12 - j, 12));
       cung.push({
         chi: c, chiTen: CHI[c], can: CAN[canCung(c)], ten: CUNG[j], laThan: c === than,
+        tuan: tuan.indexOf(c) >= 0, triet: triet.indexOf(c) >= 0, trangSinh: TRANG_SINH[mod(ch * (c - TRANG_SINH_KHOI[cuc]), 12)],
         sao: sao[c], daiVan: [daiVanTu, daiVanTu + 9], tieuHan: c === tieuHan
       });
     }
+    chamGoc(cung);
     // Từ Mệnh đi thuận: Mệnh, Phụ Mẫu, Phúc Đức, ... Huynh Đệ (Mệnh - 1)
     var dvHienTai = null;
     cung.forEach(function (x) { if (tuoiMu >= x.daiVan[0] && tuoiMu <= x.daiVan[1]) dvHienTai = x; });
@@ -102,7 +128,9 @@
       nhanXet.push('Mệnh vô chính diệu, mượn chính tinh cung Thiên Di (' + (xung.join(', ') || 'không có') + ') để luận.');
       chinhMenh = xung;
     }
-    chinhMenh.forEach(function (t) { if (CHINH_TINH_Y[t]) nhanXet.push(t + ': ' + CHINH_TINH_Y[t] + '.'); });
+    var saoMenh = (menhVoChinhDieu ? cung[6] : cungMenh).sao;
+    chinhMenh.forEach(function (t) { if (CHINH_TINH_Y[t]) nhanXet.push(t + ' (' + saoMenh.filter(function (s) { return s.ten === t; })[0].sangTen + '): ' + CHINH_TINH_Y[t] + '.'); });
+    if (cungMenh.tuan || cungMenh.triet) nhanXet.push('Mệnh gặp ' + [cungMenh.tuan && 'Tuần', cungMenh.triet && 'Triệt'].filter(Boolean).join(', ') + ': đường đời thường khó ở nửa đầu, sao tốt và sao xấu đều giảm lực.');
     var hanhMenh = hs.napAm.hanh, hanhCuc = Object.keys(CUC).filter(function (k) { return CUC[k][0] === cuc; })[0];
     var quanHe = hanhMenh === hanhCuc ? 'Mệnh và Cục cùng hành (bình hòa).' :
       ({ Mộc: 'Hỏa', Hỏa: 'Thổ', Thổ: 'Kim', Kim: 'Thủy', Thủy: 'Mộc' }[hanhCuc] === hanhMenh) ? 'Cục sinh Mệnh: thuận lợi, được hỗ trợ.' :
@@ -161,30 +189,52 @@
     'Tham Lang': 'giao tế giỏi, nhiều ham muốn', 'Cự Môn': 'giỏi ăn nói, dễ thị phi', 'Thiên Tướng': 'chính trực, hay giúp người', 'Thiên Lương': 'chín chắn, che chở',
     'Thất Sát': 'quyết liệt, mạo hiểm', 'Phá Quân': 'thay đổi mạnh, phá cũ làm mới',
     'Lộc Tồn': 'tiền bạc, giữ của', 'Kình Dương': 'va chạm, nóng vội', 'Đà La': 'chậm trễ, dây dưa', 'Văn Xương': 'học hành, giấy tờ', 'Văn Khúc': 'ăn nói, tài năng',
-    'Tả Phù': 'có người giúp', 'Hữu Bật': 'có người giúp', 'Thiên Khôi': 'gặp quý nhân', 'Thiên Việt': 'gặp quý nhân', 'Địa Không': 'hao tán bất ngờ', 'Địa Kiếp': 'hao tán, trắc trở'
+    'Tả Phù': 'có người giúp', 'Hữu Bật': 'có người giúp', 'Thiên Khôi': 'gặp quý nhân', 'Thiên Việt': 'gặp quý nhân', 'Địa Không': 'hao tán bất ngờ', 'Địa Kiếp': 'hao tán, trắc trở',
+    'Hỏa Tinh': 'nóng nảy, việc đến đột ngột', 'Linh Tinh': 'lo nghĩ, việc vặt dai dẳng', 'Thiên Mã': 'đi lại, chuyển động', 'Đào Hoa': 'duyên dáng, được lòng người', 'Hồng Loan': 'tình cảm, cưới hỏi', 'Thiên Hỷ': 'tin vui',
+    'Long Trì': 'nhà cửa khang trang', 'Phượng Các': 'vẻ vang, tiếng tốt', 'Cô Thần': 'khép kín, thích một mình', 'Quả Tú': 'lẻ loi, ít chia sẻ', 'Thiên Hình': 'nghiêm khắc, dao kéo, pháp luật', 'Thiên Riêu': 'ham vui, hay nghi ngờ',
+    'Thiên Khốc': 'buồn phiền', 'Thiên Hư': 'lo lắng, hư hao', 'Thái Tuế': 'lời nói, giấy tờ, tranh luận', 'Tang Môn': 'chuyện buồn', 'Bạch Hổ': 'cứng rắn, dễ va chạm', 'Tiểu Hao': 'tiêu tiền lặt vặt', 'Đại Hao': 'chi tiêu lớn'
   };
   var HOA_NGAN = { 'Hóa Lộc': 'thêm lộc', 'Hóa Quyền': 'thêm quyền', 'Hóa Khoa': 'thêm tiếng tốt', 'Hóa Kỵ': 'gặp trở ngại' };
-  var CHINH_DIEM = { 'Tử Vi': 2, 'Thiên Phủ': 2, 'Thái Dương': 1, 'Thái Âm': 1, 'Thiên Đồng': 1, 'Thiên Lương': 1, 'Thiên Tướng': 1, 'Vũ Khúc': 1, 'Thiên Cơ': 1, 'Tham Lang': 0, 'Liêm Trinh': 0, 'Cự Môn': -1, 'Thất Sát': -1, 'Phá Quân': -1 };
-  var PHU_DIEM = { 'Lộc Tồn': 2, 'Văn Xương': 1, 'Văn Khúc': 1, 'Tả Phù': 1, 'Hữu Bật': 1, 'Thiên Khôi': 1, 'Thiên Việt': 1, 'Kình Dương': -1.5, 'Đà La': -1.5, 'Địa Không': -1.5, 'Địa Kiếp': -1.5 };
+  // Điểm sao chính theo độ sáng. Sao hiền sáng thì tốt, tối thì yếu; sao động (Tham, Liêm, Cự, Sát, Phá) sáng thì dùng được, tối thì xấu rõ.
+  var DIEM_SANG = { dai: { M: 2.5, V: 2, D: 1.5, B: 1, H: 0.5 }, hien: { M: 2, V: 1.5, D: 1, B: 0.5, H: -1 }, dong: { M: 1, V: 1, D: 0.5, B: 0, H: -1.5 } };
+  var NHOM_CHINH = { 'Tử Vi': 'dai', 'Thiên Phủ': 'dai', 'Tham Lang': 'dong', 'Liêm Trinh': 'dong', 'Cự Môn': 'dong', 'Thất Sát': 'dong', 'Phá Quân': 'dong' };
+  // Phụ tinh nhỏ chỉ có sức nặng ở cung liên quan, cung khác tính một nửa
+  var CUNG_CUA_SAO = { 'Thiên Mã': 'Thiên Di Quan Lộc Tài Bạch', 'Đào Hoa': 'Mệnh Phu Thê Nô Bộc', 'Hồng Loan': 'Mệnh Phu Thê Tử Tức', 'Thiên Hỷ': 'Phu Thê Tử Tức Phúc Đức', 'Long Trì': 'Điền Trạch Quan Lộc', 'Phượng Các': 'Điền Trạch Quan Lộc',
+    'Cô Thần': 'Phu Thê Tử Tức Phụ Mẫu', 'Quả Tú': 'Phu Thê Tử Tức Phụ Mẫu', 'Thiên Hình': 'Tật Ách Phu Thê', 'Thiên Riêu': 'Phu Thê Tật Ách', 'Thiên Khốc': 'Phúc Đức Tật Ách', 'Thiên Hư': 'Phúc Đức Tật Ách', 'Thái Tuế': 'Quan Lộc Nô Bộc',
+    'Tang Môn': 'Phụ Mẫu Phúc Đức Tật Ách', 'Bạch Hổ': 'Tật Ách Thiên Di', 'Tiểu Hao': 'Tài Bạch Điền Trạch', 'Đại Hao': 'Tài Bạch Điền Trạch' };
+  function diemSao(s, tenCung) {
+    var v = s.loai === 'chinh' ? DIEM_SANG[NHOM_CHINH[s.ten] || 'hien'][s.sang] : s.loai === 'sat' ? (s.sang === 'D' ? -0.5 : -1.5) : s.ten === 'Lộc Tồn' ? 2 : s.loai === 'cat' ? 1 :
+      (s.loai === 'nho+' ? 1 : -1) * (CUNG_CUA_SAO[s.ten].indexOf(tenCung) >= 0 ? 0.75 : 0.25);
+    return v + (s.hoa ? HOA_DIEM[s.hoa] : 0);
+  }
+  // Điểm gốc của từng cung: sao trong cung (gặp Tuần, Triệt thì giảm lực), không có sao chính thì mượn cung đối diện,
+  // cộng một phần ảnh hưởng của cung đối diện và hai cung tam hợp.
+  function chamGoc(cung) {
+    var rieng = cung.map(function (c, i) {
+      var t = 0; c.sao.forEach(function (s) { t += diemSao(s, c.ten); });
+      if (!c.sao.some(function (s) { return s.loai === 'chinh'; })) cung[(i + 6) % 12].sao.forEach(function (s) { if (s.loai === 'chinh') t += 0.5 * diemSao(s, c.ten); });
+      return c.tuan || c.triet ? t * 0.6 : t;
+    });
+    cung.forEach(function (c, i) { c.chieu = 0.3 * rieng[(i + 6) % 12] + 0.2 * (rieng[(i + 4) % 12] + rieng[(i + 8) % 12]); c.diemGoc = rieng[i] + c.chieu; });
+  }
   var HOA_DIEM = { 'Hóa Lộc': 2, 'Hóa Quyền': 1, 'Hóa Khoa': 1, 'Hóa Kỵ': -2 };
   var MUC_TEN = ['Cần lưu ý', 'Bình thường', 'Khá', 'Thuận lợi'];
 
-  // Chấm một cung: cộng điểm sao tốt, trừ sao xấu, tính cả tứ hóa gốc và tứ hóa của năm/tháng (luuHoa).
-  // Đây là cách chấm đơn giản (chưa xét miếu vượng hãm) để đưa ra nhận định dễ hiểu.
+  // Chấm một cung: điểm gốc (chamGoc) cộng tứ hóa của năm/tháng/ngày (luuHoa), kèm danh sách sao tốt, sao xấu để giải thích.
   function danhGiaCung(c, luuHoa) {
-    var d = 0, tot = [], xau = [], trung = [];
+    var d = c.diemGoc, tot = [], xau = [], trung = [];
     c.sao.forEach(function (s) {
-      var v = s.loai === 'chinh' ? CHINH_DIEM[s.ten] : (PHU_DIEM[s.ten] || 0);
-      if (s.hoa) v += HOA_DIEM[s.hoa];
-      var t = s.ten + (s.hoa ? ' ' + s.hoa : '') + ' (' + SAO_NGAN[s.ten] + (s.hoa ? ', ' + HOA_NGAN[s.hoa] : '') + ')';
+      var v = diemSao(s, c.ten); if (s.loai.slice(0, 3) === 'nho' && Math.abs(v) < 0.5) return; // sao nhỏ ngoài cung liên quan: chỉ ghi ở bảng đầy đủ
+      var t = s.ten + (s.hoa ? ' ' + s.hoa : '') + (s.loai === 'chinh' ? ' ' + s.sangTen : '') + ' (' + SAO_NGAN[s.ten] + (s.hoa ? ', ' + HOA_NGAN[s.hoa] : '') + ')';
       (v > 0 ? tot : v < 0 ? xau : trung).push(t);
-      d += v;
     });
+    if (c.tuan || c.triet) trung.push([c.tuan && 'Tuần', c.triet && 'Triệt'].filter(Boolean).join(', ') + ' (sao trong cung giảm lực, cả tốt lẫn xấu)');
+    if (c.chieu >= 1) tot.push('các cung chiếu tới có nhiều sao tốt'); else if (c.chieu <= -1) xau.push('các cung chiếu tới có nhiều sao xấu');
     (luuHoa || []).forEach(function (h) {
       d += HOA_DIEM[h.hoa];
       (HOA_DIEM[h.hoa] > 0 ? tot : xau).push(h.hoa + ' của ' + h.nguon + ' (' + HOA_NGAN[h.hoa] + ')');
     });
-    var muc = d >= 3 ? 3 : d >= 1 ? 2 : d > -1 ? 1 : 0;
+    var muc = d >= 3.6 ? 3 : d >= 1.4 ? 2 : d > -0.8 ? 1 : 0; // ngưỡng chia khoảng 20 / 27 / 32 / 21% trên lá số ngẫu nhiên
     return { diem: d, muc: muc, nhan: MUC_TEN[muc], loi: CUNG_LOI[c.ten][muc === 0 ? 0 : muc === 1 ? 1 : 2], tot: tot, xau: xau, trung: trung };
   }
   // Tứ hóa theo can của một năm (hoặc tháng): sao nào được hóa, nằm ở cung nào
@@ -336,10 +386,11 @@
       if (cap === 'nam' && vn) {
         if (vn.saoChieuMenh && (mt.k === 'suckhoe' || mt.k === 'congviec')) { var tot = vn.muc[0] && !vn.muc[0].xau; add(tot ? 0.5 : -0.5, 'sao chiếu mệnh ' + vn.saoChieuMenh); }
         if (vn.tamTai) add(-0.5, 'năm Tam Tai');
+        if (vn.han && ({ suckhoe: 'Tam Kheo Huỳnh Tuyền Diêm Vương', taichinh: 'Ngũ Mộ Toán Tận', giadinh: 'Thiên La', dilai: 'Thiên Tinh Địa Võng' }[mt.k] || '').indexOf(vn.han) >= 0) add(-0.5, 'hạn ' + vn.han);
         if (vn.kimLau && (mt.k === 'nhacua' || mt.k === 'giadinh')) add(-1, 'phạm Kim Lâu (kỵ cưới hỏi, làm nhà)');
         if (vn.hoangOc && !vn.hoangOc.tot && mt.k === 'nhacua') add(-1, 'phạm Hoang ốc (kỵ làm nhà)');
         if (vn.lamNhaTot && mt.k === 'nhacua') add(1, 'không phạm Kim Lâu, Hoang ốc, Tam Tai');
-        vn.muc.forEach(function (x) { if (/Thái Tuế|Năm tuổi/.test(x.ten) && (mt.k === 'congviec' || mt.k === 'dilai')) add(x.xau ? -1 : 0.5, x.ten); });
+        vn.muc.forEach(function (x) { if (/Thái Tuế|Năm tuổi/.test(x.ten) && (mt.k === 'congviec' || mt.k === 'dilai')) add(x.xau ? (x.nhe ? -0.5 : -1) : 0.5, x.ten); });
       }
       if (cap === 'thang' && crThang) {
         if (crThang.k === 'xung') add(-1, 'tháng xung tuổi');
@@ -366,7 +417,7 @@
   }
 
   return {
-    lapLaSo: lapLaSo, cacMat: cacMat, MAT: MAT, CUNG: CUNG, CHINH_TINH_Y: CHINH_TINH_Y, CUNG_Y: CUNG_Y, SAO_NGAN: SAO_NGAN, MUC_TEN: MUC_TEN,
+    lapLaSo: lapLaSo, diemSao: diemSao, TRANG_SINH: TRANG_SINH, cacMat: cacMat, MAT: MAT, CUNG: CUNG, CHINH_TINH_Y: CHINH_TINH_Y, CUNG_Y: CUNG_Y, SAO_NGAN: SAO_NGAN, MUC_TEN: MUC_TEN,
     danhGiaCung: danhGiaCung, cacMatCuocSong: cacMatCuocSong, cacDaiVan: cacDaiVan, vanTheoNam: vanTheoNam, nguyetHan: nguyetHan, vanThang: vanThang
   };
 });

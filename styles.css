@@ -115,10 +115,12 @@ details[open] summary { margin-bottom: 8px; }
 
 /* Giờ */
 .gio { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.gio li { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; min-height: 44px; background: var(--glass); }
+.gio li { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; align-content: center; min-height: 44px; background: var(--glass); }
 .gio .nm { font-weight: 700; }
-.gio .rg { color: var(--muted); font-size: 12px; grid-column: 2; }
-.gio .st { grid-column: 1; grid-row: 1 / span 2; }
+.gio .rg, .gio .th { color: var(--muted); font-size: 12px; line-height: 1.4; grid-column: 2; }
+.gio .xt { justify-self: start; grid-column: 2; margin-top: 2px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--bad); border: 1px solid currentColor; }
+.gio-chon { display: grid; gap: 2px; margin: 0 0 12px; padding: 11px 13px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--good) 45%, transparent); background: color-mix(in srgb, var(--good) 10%, transparent); } .gio-chon span { font-size: 13px; color: var(--muted); }
+.gio .st { grid-column: 1; grid-row: 1 / span 3; }
 .gio li.t { border-color: rgba(52,211,153,.55); }
 .gio li.t .st { color: var(--good); }
 .gio li.x .st { color: var(--bad); }
@@ -258,7 +260,9 @@ input[type="text"] { font: inherit; color: var(--text); background: var(--card);
 .cung ul { list-style: none; margin: 0; padding: 0; flex: 1; }
 .cung li.chinh { color: var(--text); font-weight: 700; }
 .cung li.cat { color: var(--good); }
-.cung li.sat { color: #fca5a5; }
+.sg { display: inline-block; min-width: 14px; margin-left: 3px; padding: 0 2px; border-radius: 4px; font: 700 10px/14px var(--font); text-align: center; color: var(--muted); background: var(--glass-hi); vertical-align: 1px; } .sM, .sV, .sD { color: var(--good); } .sH { color: var(--bad); }
+.cung li.tt { width: max-content; margin-top: 2px; padding: 0 5px; border-radius: 5px; font-size: 11px; color: var(--muted); border: 1px dashed var(--muted); }
+.cung li.sat { color: #fca5a5; } [data-theme="light"] .cung li.sat { color: var(--bad); } .laso + p { margin-top: 10px; }
 .c-ft { color: var(--muted); font-size: 12px; margin-top: 4px; }
 .cung.center { align-items: center; justify-content: center; text-align: center; gap: 2px; background: linear-gradient(180deg, rgba(124,58,237,.18), rgba(124,58,237,.05)); font-size: 13px; }
 .cung.center b { font-size: 16px; }
