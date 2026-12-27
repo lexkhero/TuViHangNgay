@@ -2,6 +2,9 @@
 
 Số phiên bản nằm trong `version.js`. Mỗi lần cập nhật: tăng số phiên bản, ghi vào file này, rồi đẩy lên GitHub. Điện thoại sẽ hiện thông báo "Đã có phiên bản mới".
 
+## 3.1.2 (27/12/2026)
+- Mục "Giờ hoàng đạo" mở sẵn khi vào tab Theo ngày, vẫn chạm để thu gọn được.
+
 ## 3.1.1 (27/12/2026)
 - Tab Theo ngày: đưa mục "Giờ hoàng đạo" lên trên "Các mặt cuộc sống" (cả điện thoại và máy tính).
 
