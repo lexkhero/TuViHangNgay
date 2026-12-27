@@ -230,7 +230,7 @@
   function mo(d, khongGiu) {
     if (d.open && !d.classList.contains('dong')) return;
     var s = d.querySelector('summary'), a = d.offsetHeight; ngat(d); d.classList.remove('dong'); d.open = true;
-    NHOM.forEach(function (g) { if (d.classList.contains(g)) document.querySelectorAll('details.' + g + '[open]').forEach(function (x) { if (x !== d) dong(x); }); });
+    if (!d.hasAttribute('data-rieng')) NHOM.forEach(function (g) { if (d.classList.contains(g)) document.querySelectorAll('details.' + g + '[open]:not([data-rieng])').forEach(function (x) { if (x !== d) dong(x); }); });
     if (off() || !d.offsetHeight) return;
     chay(d, a, d.offsetHeight); if (!khongGiu) giuCho(d, s);
   }

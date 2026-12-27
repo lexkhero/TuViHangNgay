@@ -340,11 +340,11 @@ if (dir && FX) FX.slideIn(target, dir);
       dt.appendChild(bd); body.appendChild(dt);
     });
   }
-  // Mở mục này thì đóng mục khác cùng nhóm, để màn hình nhỏ không bị dài
+  // Mở mục này thì đóng mục khác cùng nhóm, để màn hình nhỏ không bị dài. Mục có data-rieng (Giờ hoàng đạo) đứng ngoài nhóm
   document.addEventListener('toggle', function (e) {
-    var t = e.target; if (!t.open || !t.classList) return;
+    var t = e.target; if (!t.open || !t.classList || t.hasAttribute('data-rieng')) return;
     var grp = t.classList.contains('acc') ? '.acc' : t.classList.contains('acc-mat') ? '.acc-mat' : t.classList.contains('acc-ls') ? '.acc-ls' : null; if (!grp) return;
-    document.querySelectorAll('details' + grp + '[open]').forEach(function (d) { if (d !== t) { if (FX) FX.dong(d); else d.open = false; } });
+    document.querySelectorAll('details' + grp + '[open]:not([data-rieng])').forEach(function (d) { if (d !== t) { if (FX) FX.dong(d); else d.open = false; } });
   }, true);
 
   function dayRow(nd, prof, extra) {
