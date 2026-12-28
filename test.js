@@ -102,6 +102,9 @@ eq('khuyên ngày Tốt', [...khuyen['Tốt']], ['Ngày tốt']); eq('khuyên ng
 const fs = require('fs'), path = require('path'), f = n => fs.readFileSync(path.join(__dirname, n), 'utf8');
 const shell = f('sw.js').match(/SHELL = \[([^\]]+)\]/)[1].match(/'([^']+)'/g).map(s => s.slice(1, -1)).filter(s => s !== './');
 eq('SHELL đủ file', shell.filter(s => !fs.existsSync(path.join(__dirname, s))), []);
+const lay = (file, re) => { const m = f(file).match(re); return m && m[1].replace(/\s+/g, ' '); };
+eq('hồ sơ mặc định ở vong.html khớp app.js', lay('vong.html', /HO_SO = (\{[^}]+\})/), lay('app.js', /DEFAULT_PROFILE = (\{[^}]+\})/));
+eq('sự kiện mặc định ở vong.html khớp app.js', lay('vong.html', /SU_KIEN = \[(\{[^}]+\})\]/), lay('app.js', /DEFAULT_EVENT = (\{[^}]+\})/));
 eq('SHELL có mọi script và css của trang', [...f('index.html').matchAll(/(?:<script src|<link rel="stylesheet" href)="([^"]+)"/g)].map(m => m[1]).filter(s => !shell.includes(s)), []);
 
 console.log('\nTổng ' + n + ' phép thử, fail=' + fail);

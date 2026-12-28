@@ -1,3 +1,3 @@
 /* Phiên bản app. Đổi số này mỗi lần cập nhật: service worker dùng nó làm tên cache nên điện thoại sẽ tự nhận bản mới. */
-self.APP_VERSION = '3.3.0';
-self.APP_DATE = '2026-12-27';
+self.APP_VERSION = '3.4.0';
+self.APP_DATE = '2026-12-28';

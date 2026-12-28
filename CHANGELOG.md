@@ -2,6 +2,9 @@
 
 Số phiên bản nằm trong `version.js`. Mỗi lần cập nhật: tăng số phiên bản, ghi vào file này, rồi đẩy lên GitHub. Điện thoại sẽ hiện thông báo "Đã có phiên bản mới".
 
+## 3.4.0 (28/12/2026)
+- Thêm trang `vong.html`: một ô vuông có ngày, ngày âm và vòng điểm hôm nay như ô trong lịch tháng, để ghim thành widget ngoài màn hình chính bằng app ghim web. iOS không cho icon của web app tự đổi hình.
+
 ## 3.3.0 (27/12/2026)
 Rà lại nghiệp vụ, đối chiếu với lịch đã công bố và công thức thiên văn. Điểm một số ngày và mức của vài mục trong lá số sẽ khác bản trước.
 
